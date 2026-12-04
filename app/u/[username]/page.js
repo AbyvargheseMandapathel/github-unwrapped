@@ -172,7 +172,7 @@ function Shell({ children }) {
           </a>
           <div className="dx-navr">
             <ThemeToggle />
-            <a className="dx-ghbtn" href="/">Get your Wrapped</a>
+            <a className="dx-ghbtn" href="/"><span aria-hidden="true">←</span>Get your Wrapped</a>
           </div>
         </header>
         {children}

@@ -4,11 +4,11 @@
 // The CSP is production-only: dev mode needs eval for fast refresh.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'", // Next.js inline bootstrap + the theme script
+  "script-src 'self' 'unsafe-inline' https://analytics.rankbid.online", // Next.js bootstrap, theme script, Umami
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:", // GitHub avatars, sponsor logos
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://analytics.rankbid.online", // Umami sends page views here
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

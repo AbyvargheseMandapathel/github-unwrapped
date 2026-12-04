@@ -31,6 +31,10 @@ export default function RootLayout({ children }) {
     <html lang="en" data-theme="dark" suppressHydrationWarning className={`${display.variable} ${body.variable} ${mono.variable} ${hero.variable} ${hand.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Umami analytics (self-hosted, no cookies). Off in local dev so test visits are not counted. */}
+        {process.env.NODE_ENV === 'production' && (
+          <script defer src="https://analytics.rankbid.online/script.js" data-website-id="69456166-3f51-4389-93e1-6acdd5995208" data-domains="gitwrapped.site,www.gitwrapped.site" />
+        )}
       </head>
       <body>{children}</body>
     </html>

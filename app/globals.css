@@ -1424,3 +1424,26 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .h2h-sbtn:hover { border-color: var(--tx3); transform: translateY(-1px); }
 .h2h-sbtn.main { background: #39D353; border-color: #39D353; color: #000; }
 .h2h-sbtn.main:hover { background: #2fc048; }
+
+/* Mobile fixes: nav button arrow, nothing wider than the screen on the sponsor and profile pages */
+@media (max-width: 560px) {
+  .dx-ghbtn > span { font-size: 18px; line-height: 1; }
+  .dx-brand { min-width: 0; white-space: nowrap; }
+  .dx-nav { gap: 12px; }
+}
+.spn, .u-page { overflow-x: clip; }
+.spn-slots > *, .spn-places > *, .spn-stats > *, .spn-why > *, .spn-review > *, .u-two > * { min-width: 0; }
+.spn-mock { min-width: 0; max-width: 100%; overflow: hidden; }
+.spn-mock.bar > * { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) {
+  .spn-hero h1 { font-size: clamp(44px, 13vw, 64px); }
+  .spn-left { white-space: normal; }
+  .spn-ctas > * { width: 100%; justify-content: center; }
+}
+
+/* "N devs online now" pill (hero) */
+.online { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 14px 6px 12px; border-radius: 999px; border: 1px solid var(--ln2); background: var(--s1); font: 600 13px var(--mono); color: var(--tx3); }
+.online b { color: var(--tx); font-weight: 800; }
+.online i { width: 8px; height: 8px; border-radius: 50%; background: #39D353; box-shadow: 0 0 0 0 rgba(57,211,83,.6); animation: online-pulse 2s infinite; }
+@keyframes online-pulse { 0% { box-shadow: 0 0 0 0 rgba(57,211,83,.55); } 70% { box-shadow: 0 0 0 8px rgba(57,211,83,0); } 100% { box-shadow: 0 0 0 0 rgba(57,211,83,0); } }
+@media (prefers-reduced-motion: reduce) { .online i { animation: none; } }
