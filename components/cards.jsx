@@ -2,7 +2,7 @@
 import { fmt } from './util';
 
 export const ACCENTS = [
-  { name: 'Lime', c: '#C6F432' },
+  { name: 'Green', c: '#39D353' },
   { name: 'Paper', c: '#F2F0E9' },
   { name: 'Mint', c: '#8EE6A8' },
   { name: 'Cobalt', c: '#3B5BFF' },
@@ -11,7 +11,7 @@ export const ACCENTS = [
 // Heatmap colours, separate from the accent. GitHub green is the default (set in CSS).
 export const HEATS = [
   { name: 'Green', swatch: '#40C463', vars: {} },
-  { name: 'Accent', swatch: 'conic-gradient(#C6F432, #FF5FAE, #3B5BFF, #8EE6A8, #C6F432)', vars: {
+  { name: 'Accent', swatch: 'conic-gradient(#39D353, #FF5FAE, #3B5BFF, #8EE6A8, #39D353)', vars: {
     '--h1': 'color-mix(in srgb, var(--acc) 35%, var(--h0))', '--h2': 'color-mix(in srgb, var(--acc) 60%, var(--h0))',
     '--h3': 'color-mix(in srgb, var(--acc) 82%, var(--h0))', '--h4': 'var(--acc)' } },
   { name: 'Blue', swatch: '#3B82F6', vars: { '--h1': '#BFDBFE', '--h2': '#60A5FA', '--h3': '#2563EB', '--h4': '#1E3A8A' } },

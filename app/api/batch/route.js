@@ -1,4 +1,4 @@
-import { cacheHeaders, cachedStatsMany, errorResponse, parseYear, validLogin } from '@/lib/server';
+import { cachedStatsMany, errorResponse, parseYear, validLogin } from '@/lib/server';
 import { StatsError } from '@/lib/stats';
 
 export const dynamic = 'force-dynamic';
@@ -18,13 +18,16 @@ export async function GET(req) {
     const bad = names.find((u) => !validLogin(u));
     if (bad) throw new StatsError(`Invalid username: ${bad}`, 400);
 
-    const results = await cachedStatsMany(names, year);
+    // Featured profiles: fresh for a day, and an older saved copy is served instantly while it refreshes.
+    const results = await cachedStatsMany(names, year, { freshMs: 24 * 60 * 60 * 1000, swr: true });
     const body = {};
     names.forEach((u, i) => {
       const r = results[i];
       body[u] = r instanceof Error ? { error: r.message, status: r.status } : r;
     });
-    return Response.json({ year, results: body }, { headers: cacheHeaders(year) });
+    return Response.json({ year, results: body }, {
+      headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800', 'Access-Control-Allow-Origin': '*' },
+    });
   } catch (err) {
     return errorResponse(err);
   }

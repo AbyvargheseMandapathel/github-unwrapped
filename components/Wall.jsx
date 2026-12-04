@@ -44,7 +44,7 @@ function CardModal({ u, onClose }) {
   );
 }
 
-const FRAMES = ['#C4B5FD', '#F2E8DA', '#9CC9F5', '#C6F432', '#2A2A2A', '#FF9ECF'];
+const FRAMES = ['#C4B5FD', '#F2E8DA', '#9CC9F5', '#39D353', '#2A2A2A', '#FF9ECF'];
 const TILTS = [-6, 4, -3, 5, -5, 3, -4, 6];
 const JUST_NOW = 2 * 60 * 1000;
 
@@ -125,7 +125,8 @@ export default function Wall() {
       <div className={`lw-rail ${moving ? 'moving' : ''}`}>
         <div className="lw-track">
           {tiles}
-          {moving && tiles.map((t) => cloneElement(t, { key: `${t.key}-dup` }))}
+          {/* Repeat the set so the rail stays full on very wide screens; the animation moves half the track, so copies come in pairs. */}
+          {moving && [1, 2, 3].map((n) => tiles.map((t) => cloneElement(t, { key: `${t.key}-dup${n}`, tabIndex: -1, 'aria-hidden': true })))}
         </div>
       </div>
 

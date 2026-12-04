@@ -16,13 +16,25 @@ const YEAR = new Date().getFullYear();
 
 export default function Featured() {
   const [cards, setCards] = useState(() => PROFILES.map((p) => ({ ...p, s: null, failed: false })));
+  const KEY = `wrapped:featured:${YEAR}`;
 
   useEffect(() => {
+    // Show the copy saved on this device right away (kept for a day), then refresh it.
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* ignore */ }
+    if (saved?.data) setCards((cs) => cs.map((c) => (saved.data[c.login] ? { ...c, s: saved.data[c.login] } : c)));
+    if (saved && Date.now() - saved.at < 24 * 60 * 60 * 1000) return;
+
     // All six profiles in one request.
     getMany(PROFILES.map((p) => p.login), YEAR)
-      .then((r) => setCards((cs) => cs.map((c) => (r[c.login] instanceof Error ? { ...c, failed: true } : { ...c, s: r[c.login] }))))
-      .catch(() => setCards((cs) => cs.map((c) => ({ ...c, failed: true }))));
-  }, []);
+      .then((r) => {
+        const data = {};
+        PROFILES.forEach((p) => { if (!(r[p.login] instanceof Error)) data[p.login] = r[p.login]; });
+        try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* storage full */ }
+        setCards((cs) => cs.map((c) => (data[c.login] ? { ...c, s: data[c.login], failed: false } : c.s ? c : { ...c, failed: true })));
+      })
+      .catch(() => setCards((cs) => cs.map((c) => (c.s ? c : { ...c, failed: true }))));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = (login) => window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login, year: YEAR, featured: true } }));
   const visible = cards.filter((c) => !c.failed);

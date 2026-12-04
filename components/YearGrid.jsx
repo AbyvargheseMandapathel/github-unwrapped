@@ -16,7 +16,7 @@ const DIGITS = {
   9: ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
 };
 // Dark-to-lime contribution levels for the black hero.
-const LEVELS = ['#141414', '#24330D', '#4A6B12', '#86B81C', '#C6F432'];
+const LEVELS = ['#141414', '#0E4429', '#006D32', '#26A641', '#39D353'];
 const PAD = 2; // empty weeks on each side of the digits
 
 export default function YearGrid({ year }) {
@@ -29,22 +29,15 @@ export default function YearGrid({ year }) {
     word.forEach((d, k) => DIGITS[d].forEach((row, r) => [...row].forEach((bit, c) => {
       if (bit === '1') ink.add((PAD + k * 6 + c) * 7 + r);
     })));
+    // Only the digits light up; every other square stays empty so the year reads clearly.
     const cells = [...ref.current.children];
-    const noise = cells.map(() => (Math.random() < 0.5 ? 0 : Math.random() < 0.65 ? 1 : 2));
     const reduce = prefersReducedMotion();
-    const paint = (c, lvl) => { c.dataset.l = lvl; };
     const timers = cells.map((c, i) => {
-      const lvl = ink.has(i) ? 4 : noise[i];
-      if (reduce) { paint(c, lvl); return null; }
-      return setTimeout(() => paint(c, lvl), 250 + Math.floor(i / 7) * 45 + (i % 7) * 12);
+      if (!ink.has(i)) return null;
+      if (reduce) { c.dataset.l = 4; return null; }
+      return setTimeout(() => { c.dataset.l = 4; }, 250 + Math.floor(i / 7) * 45 + (i % 7) * 12);
     });
-    const shimmer = reduce ? null : setInterval(() => {
-      const i = Math.floor(Math.random() * cells.length);
-      if (ink.has(i)) return;
-      noise[i] = Math.random() < 0.5 ? 0 : Math.ceil(Math.random() * 2);
-      paint(cells[i], noise[i]);
-    }, 350);
-    return () => { timers.forEach(clearTimeout); clearInterval(shimmer); };
+    return () => timers.forEach((t) => t && clearTimeout(t));
   }, [year]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

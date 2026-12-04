@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Count, Grow, fmt } from './util';
 import ShareStudio from './ShareStudio';
+import { STORY_SPONSORS } from './Sponsors';
 
 // Each slide has its own colour. The chrome (bars, avatar, close) follows `dark`.
 const PALETTES = {
@@ -31,6 +32,28 @@ function Mega({ n, unit }) {
     <div className="sy-mega in" style={{ '--k': size }}>
       <Count to={n} />{unit && <small>{unit}</small>}
     </div>
+  );
+}
+
+/** Small "presented by" card at the bottom of numbered slides. */
+function SlideSponsor({ n }) {
+  const sp = STORY_SPONSORS[n - 1];
+  if (sp === undefined) return null;
+  const stop = (e) => e.stopPropagation();
+  return sp ? (
+    <a className="sy-spon" href={sp.url} target="_blank" rel="noopener noreferrer sponsored" onPointerDown={stop} onPointerUp={stop}>
+      <small>Presented by</small>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {sp.logo ? <img src={sp.logo} alt={sp.name} /> : <b>{sp.name}</b>}
+      {sp.tagline && <span>{sp.tagline}</span>}
+      <i aria-hidden="true">↗</i>
+    </a>
+  ) : (
+    <a className="sy-spon open" href="/sponsor" onPointerDown={stop} onPointerUp={stop}>
+      <small>Slide {String(n).padStart(2, '0')} sponsor</small>
+      <b>Your brand here</b>
+      <i aria-hidden="true">→</i>
+    </a>
   );
 }
 
@@ -254,6 +277,7 @@ export default function Story({ stats, onClose }) {
           </div>
           <div className="sy-tap" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { press.current = null; setPaused(false); }} aria-hidden="true" />
           <div key={cur} className="sy-slide" aria-live="polite">{body}</div>
+          {cur >= 1 && cur <= STORY_SPONSORS.length && <SlideSponsor key={`sp${cur}`} n={cur} />}
           <div className="sy-grain" aria-hidden="true" />
         </>}
         {cur === last && (

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { fmt } from './util';
 import { getStats } from './data';
 
@@ -12,7 +12,6 @@ const ROWS = [
   ['Stars', (s) => s.totalStars],
   ['Pull requests', (s) => s.totals.pullRequests],
 ];
-const valid = (v) => /^[a-zA-Z0-9-]{1,39}$/.test(v);
 
 async function load(login) {
   // featured=1 keeps comparisons off the live wall
@@ -21,31 +20,6 @@ async function load(login) {
   } catch (e) {
     throw new Error(e.status === 404 ? `There's no GitHub user called "${login}".` : e.message);
   }
-}
-
-function Player({ side, value, onChange, stats, win, placeholder }) {
-  const [shown, setShown] = useState('');
-  useEffect(() => {
-    const t = setTimeout(() => setShown(valid(value.trim()) ? value.trim() : ''), 450);
-    return () => clearTimeout(t);
-  }, [value]);
-  return (
-    <div className={`vs-player ${side} ${win ? 'win' : ''}`}>
-      {win && <span className="vs-crown" aria-label="Winner">♛</span>}
-      <div className="vs-face">
-        {shown
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={`https://github.com/${shown}.png?size=200`} alt="" />
-          : <span>{side === 'left' ? '1' : '2'}</span>}
-      </div>
-      <label className="vs-input">
-        <span>@</span>
-        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-          aria-label={side === 'left' ? 'Your GitHub username' : "Friend's GitHub username"} spellCheck="false" autoComplete="off" />
-      </label>
-      <p className="vs-arch">{stats ? stats.archetype.name : side === 'left' ? 'Player one' : 'Player two'}</p>
-    </div>
-  );
 }
 
 export default function HeadToHead() {
@@ -74,45 +48,50 @@ export default function HeadToHead() {
     : winsA === winsB ? "It's a draw."
     : `@${(winsA > winsB ? res.a : res.b).user.login} takes it, ${Math.max(winsA, winsB)}–${Math.min(winsA, winsB)}`;
 
+  const face = (login) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`https://github.com/${login}.png?size=80`} alt="" />
+  );
+
   return (
-    <section className="vs" id="compare">
-      <div className="dx-wrap">
-        <div className="vs-head">
-          <p className="vs-eyebrow"><i />1 vs 1</p>
-          <h2 className="vs-h">Head to head</h2>
-          <p className="vs-desc">Put your {YEAR} next to a friend&apos;s. Six rounds: contributions, commits, streak, active days, stars and pull requests.</p>
-        </div>
+    <section className="h2h" id="compare">
+      <div className="dx-wrap h2h-wrap">
+        <p className="h2h-eye">Head to head</p>
+        <h2 className="h2h-h">You vs a friend.</h2>
+        <p className="h2h-desc">Six rounds of {YEAR}, side by side.</p>
 
-        <form className="vs-arena" onSubmit={compare}>
-          <Player side="left" value={a} onChange={setA} placeholder="you" stats={res?.a} win={res && winsA > winsB} />
-
-          <div className="vs-mid">
-            <span className="vs-badge">VS</span>
-            <button type="submit" disabled={busy}>{busy ? 'Fighting…' : res ? 'Rematch' : 'Compare'}</button>
-          </div>
-
-          <Player side="right" value={b} onChange={setB} placeholder="a-friend" stats={res?.b} win={res && winsB > winsA} />
+        <form className="h2h-form" onSubmit={compare}>
+          <label><span>@</span><input value={a} onChange={(e) => setA(e.target.value)} placeholder="you" aria-label="Your GitHub username" spellCheck="false" autoComplete="off" /></label>
+          <em aria-hidden="true">vs</em>
+          <label><span>@</span><input value={b} onChange={(e) => setB(e.target.value)} placeholder="a-friend" aria-label="Friend's GitHub username" spellCheck="false" autoComplete="off" /></label>
+          <button type="submit" disabled={busy}>{busy ? 'Comparing…' : res ? 'Rematch' : 'Compare'}</button>
         </form>
-        <p className="vs-err" role="status">{err}</p>
+        <p className="h2h-err" role="status">{err}</p>
 
-        <div className={`vs-board ${res ? 'live' : ''}`}>
-          <p className="vs-verdict">{verdict || 'Scoreboard'}</p>
-          <ul>
-            {ROWS.map(([label, f, unit], i) => {
-              const x = res ? f(res.a) : null, y = res ? f(res.b) : null;
-              const m = res ? Math.max(1, x, y) : 1;
-              return (
-                <li key={label} style={{ '--d': `${i * 90}ms` }}>
-                  <b className={res && x > y ? 'w' : ''}>{res ? `${fmt(x)}${unit || ''}` : '?'}</b>
-                  <div className="vs-bar l"><i className={res && x >= y ? 'w' : ''} style={{ width: res ? `${(x / m) * 100}%` : '0%' }} /></div>
-                  <span>{label}</span>
-                  <div className="vs-bar"><i className={res && y >= x ? 'w' : ''} style={{ width: res ? `${(y / m) * 100}%` : '0%' }} /></div>
-                  <b className={res && y > x ? 'w' : ''}>{res ? `${fmt(y)}${unit || ''}` : '?'}</b>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        {res && (
+          <div className="h2h-board">
+            <div className="h2h-players">
+              <span className={winsA > winsB ? 'w' : ''}>{face(res.a.user.login)}@{res.a.user.login}<small>{res.a.archetype.name}</small></span>
+              <b>{verdict}</b>
+              <span className={winsB > winsA ? 'w' : ''}>{face(res.b.user.login)}@{res.b.user.login}<small>{res.b.archetype.name}</small></span>
+            </div>
+            <ul>
+              {ROWS.map(([label, f, unit], i) => {
+                const x = f(res.a), y = f(res.b);
+                const m = Math.max(1, x, y);
+                return (
+                  <li key={label} style={{ '--d': `${i * 70}ms` }}>
+                    <b className={x > y ? 'w' : ''}>{fmt(x)}{unit || ''}</b>
+                    <i className="l"><s style={{ width: `${(x / m) * 100}%` }} className={x >= y ? 'w' : ''} /></i>
+                    <span>{label}</span>
+                    <i><s style={{ width: `${(y / m) * 100}%` }} className={y >= x ? 'w' : ''} /></i>
+                    <b className={y > x ? 'w' : ''}>{fmt(y)}{unit || ''}</b>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );
