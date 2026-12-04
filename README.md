@@ -8,9 +8,9 @@ An animated, story-style recap of your contributions, streaks, languages and dev
 
 **[gitwrapped.site](https://gitwrapped.site)** · [Try it with torvalds](https://gitwrapped.site/u/torvalds) · [Report a bug](https://github.com/AbyvargheseMandapathel/githubwrapped/issues)
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Postgres](https://img.shields.io/badge/Postgres-17-336791?logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://github.com/AbyvargheseMandapathel/githubwrapped/actions/workflows/ci.yml/badge.svg)](https://github.com/AbyvargheseMandapathel/githubwrapped/actions/workflows/ci.yml) ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Postgres](https://img.shields.io/badge/Postgres-17-336791?logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-[![GitHub Wrapped card for torvalds](https://gitwrapped.site/api/card.svg?username=torvalds)](https://gitwrapped.site/u/torvalds)
+[![Git Wrapped share card for torvalds](docs/preview.png)](https://gitwrapped.site/u/torvalds)
 
 </div>
 
@@ -160,7 +160,7 @@ Dodo setup:
 
 ## Contributing
 
-Issues and pull requests are welcome. For bigger changes, open an issue first so we can talk about it.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 To report a security issue, see [SECURITY.md](SECURITY.md). Please don't open a public issue for it.
 

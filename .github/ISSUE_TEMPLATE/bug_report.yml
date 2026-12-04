@@ -1,0 +1,21 @@
+name: Bug report
+description: Something on gitwrapped.site is broken or wrong
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: The page or username where it happens
+      placeholder: https://gitwrapped.site/u/octocat
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Android
