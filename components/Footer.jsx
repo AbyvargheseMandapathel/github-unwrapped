@@ -1,6 +1,6 @@
 import { liveSponsors } from '@/lib/slots';
 
-const REPO = 'https://github.com/AbyvargheseMandapathel/github-unwrapped';
+const REPO = 'https://github.com/AbyvargheseMandapathel/githubwrapped';
 const YEAR = new Date().getFullYear();
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 

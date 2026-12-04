@@ -9,7 +9,7 @@ import { fmt } from './util';
 
 const NOW = new Date().getFullYear();
 const YEARS = Array.from({ length: NOW - 2014 }, (_, i) => NOW - i);
-const REPO = 'https://github.com/AbyvargheseMandapathel/github-unwrapped';
+const REPO = 'https://github.com/AbyvargheseMandapathel/githubwrapped';
 
 const GitHubIcon = (p) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}>

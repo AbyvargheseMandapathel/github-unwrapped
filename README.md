@@ -1,394 +1,173 @@
-# 🎁 Git Wrapped 2026
+<div align="center">
 
-**Live at [gitwrapped.site](https://gitwrapped.site)**
+# 🎁 Git Wrapped
 
-**Your year on GitHub, unwrapped.** You get an animated, story-style recap of your contributions, streaks, languages and developer archetype, plus a JSON API and an SVG card you can share.
+**Your year on GitHub, unwrapped.**
 
-- ⚡ **Next.js App Router.** React components, route handlers for the API and `next/font`. No other dependencies.
-- 🌗 **Black and white themes.** Switch with one click; your choice is remembered.
-- 👥 **Developer wall.** A live count of everyone who has unwrapped, with their avatars.
-- 🎬 **Story UI.** 11 animated full-screen slides that you tap or swipe through, like Instagram stories.
-- 📊 **Detailed stats.** Streaks, your busiest day, your strongest weekday, monthly trends, top languages and top repositories.
-- 🧬 **Developer archetype.** Find out if you're *The On-Call Hero*, *The Staff Engineer*, *The Side-Project Founder* or another dev-team classic.
-- 🖼️ **Share card.** A 1200×630 SVG you can download, embed in a README or use as an og:image.
+An animated, story-style recap of your contributions, streaks, languages and developer archetype, with share cards, head-to-head battles and an SVG card for your README.
+
+**[gitwrapped.site](https://gitwrapped.site)** · [Try it with torvalds](https://gitwrapped.site/u/torvalds) · [Report a bug](https://github.com/AbyvargheseMandapathel/githubwrapped/issues)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Postgres](https://img.shields.io/badge/Postgres-17-336791?logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+[![GitHub Wrapped card for torvalds](https://gitwrapped.site/api/card.svg?username=torvalds)](https://gitwrapped.site/u/torvalds)
+
+</div>
 
 ---
 
-## Table of contents
+## Features
 
-- [Quick start](#quick-start)
-- [Creating a GitHub token](#creating-a-github-token)
-- [Usage](#usage)
-- [API reference](#api-reference)
-- [Developer archetypes](#developer-archetypes)
-- [Configuration](#configuration)
-- [Project structure](#project-structure)
-- [How it works](#how-it-works)
-- [Deployment](#deployment)
-- [Troubleshooting](#troubleshooting)
-- [License](#license)
+- 🎬 **Story mode.** Full-screen animated slides you tap or swipe through, like Instagram stories.
+- 📊 **Detailed stats.** Contributions, commits, PRs, reviews, streaks, busiest day, weekly rhythm, monthly trend, top languages and top repositories.
+- 🧬 **Developer archetype.** *The On-Call Hero*, *The Staff Engineer*, *The Side-Project Founder* and more.
+- ⚔️ **Head-to-head.** Compare two developers and share the result as an image.
+- 🖼️ **Share cards.** PNG cards for X, LinkedIn and WhatsApp, plus an SVG card you can embed in your README.
+- 🔎 **Public profile pages.** `/u/<username>` pages that search engines can index, for this year and past years.
+- 👥 **Developer wall.** A live count and the avatars of everyone who has unwrapped.
+- 🌗 **Dark and light themes.**
+- 💸 **Sponsor slots.** Eight story slides that brands can sponsor, paid through Dodo Payments and approved by hand.
+
+## Add the card to your README
+
+```md
+[![My GitHub Wrapped](https://gitwrapped.site/api/card.svg?username=YOUR_USERNAME)](https://gitwrapped.site/u/YOUR_USERNAME)
+```
+
+Add `&year=2025` to show a past year.
 
 ---
 
 ## Quick start
 
-You need **Node.js 20.9 or newer**.
+You need **Node.js 20.9+** and a GitHub token.
 
 ```bash
-# 1. Install
+git clone https://github.com/AbyvargheseMandapathel/githubwrapped.git
+cd githubwrapped
 npm install
-
-# 2. Add your GitHub token (see below)
-echo GITHUB_TOKEN=ghp_yourTokenHere > .env.local
-
-# 3. Run in development
+cp .env.example .env.local   # then set GITHUB_TOKEN
 npm run dev
 ```
 
-Open **http://localhost:3000**, enter a GitHub username and click **See my year**.
+Open http://localhost:3000. Check the setup at http://localhost:3000/api/health. It should show `{"ok":true,"token":true}`.
 
-For production:
+Only `GITHUB_TOKEN` is required. Without `DATABASE_URL` and `REDIS_URL`, everything is kept in memory, which is fine for local development.
 
-```bash
-npm run build
-npm start
-```
+**Getting a token:** go to [github.com/settings/tokens/new](https://github.com/settings/tokens/new), create a classic token with the `public_repo` and `read:user` scopes, and paste it into `.env.local`.
 
 ---
 
-## Creating a GitHub token
+## API
 
-The app calls GitHub's GraphQL API, and that API requires a token.
+All endpoints are `GET` and rate-limited per IP.
 
-1. Go to **[github.com/settings/tokens/new](https://github.com/settings/tokens/new)**. This is the page for a personal access token (classic).
-2. Under **Note**, enter `git-wrapped`.
-3. Choose an **Expiration**.
-4. Tick these scopes:
-   - `public_repo`, in the **repo** section
-   - `read:user`, in the **user** section
-5. Click **Generate token** and copy it straight away. GitHub only shows it once.
-6. Create a `.env.local` file in the project root:
-
-   ```env
-   GITHUB_TOKEN=ghp_yourTokenHere
-   ```
-
-To check the setup, open http://localhost:3000/api/health. It should show `{"ok":true,"token":true}`.
-
-> 🔒 **Never commit `.env.local`.** Add it to `.gitignore`.
-
----
-
-## Usage
-
-### In the browser
-
-| Action | Control |
+| Endpoint | Returns |
 |---|---|
-| Next slide | Tap the right side, or press `→` or `Space` |
-| Previous slide | Tap the left side, or press `←` |
-| Close the story | `×` or `Esc` |
+| `/api/stats?username=octocat&year=2026` | All stats as JSON |
+| `/api/card.svg?username=octocat` | A 1200×630 SVG card |
+| `/api/og?username=octocat` | A PNG share image |
+| `/api/vs?a=octocat&b=torvalds` | A PNG head-to-head card |
+| `/api/batch?usernames=a,b,c` | Stats for up to 20 users in one call |
+| `/api/wall` | The count and latest avatars on the developer wall |
+| `/api/health` | `{ ok, token }` |
 
-Slides advance on their own every 6.5 seconds.
+`year` is optional on every endpoint (2008 to now) and defaults to the current year.
 
-**Links you can share:** `https://gitwrapped.site/u/octocat` is that user's public, indexable page (`?y=2025` for past years); `/?u=octocat&y=2026` opens straight into their story.
-
-### The slides
-
-1. Intro
-2. Total contributions
-3. Breakdown: commits, PRs, issues and reviews
-4. Heatmap of the year and the busiest day
-5. Longest and current streak
-6. Weekly rhythm and weekend share
-7. Month by month
-8. Top languages
-9. Top repositories
-10. Developer archetype
-11. Share card, with download and copy-link buttons
+Errors look like `{ "error": "message" }`. The statuses are `400` for bad input, `404` for an unknown user, `429` when rate-limited, and `502` when GitHub fails.
 
 ---
 
-## API reference
+## Architecture
 
-Every endpoint supports CORS and answers GET requests.
-
-### `GET /api/stats`
-
-Returns all stats as JSON.
-
-| Param | Required | Description |
-|---|---|---|
-| `username` | ✅ | GitHub username |
-| `year` | ❌ | A year from 2008 to the current year. Defaults to the current year. |
-
-```bash
-curl "http://localhost:3000/api/stats?username=octocat&year=2026"
+```
+Cloudflare → Next.js (Docker) ─┬─ Redis     stats cache, developer wall, rate limits
+                               ├─ Postgres  sponsor slots, payments ledger, webhook events, profiles (sitemap)
+                               └─ GitHub GraphQL API (one query per user per year)
 ```
 
-<details>
-<summary>Example response</summary>
+- **One GitHub call per user.** Results are cached in memory and in Redis: 15 minutes for the current year, 24 hours for past years. When many people request the same user at once, the server makes a single GitHub call. If GitHub fails, the server returns a copy up to 7 days old.
+- **Money lives in Postgres.** Slot changes run in a transaction with a row lock, so two buyers can never get the same slide. Webhooks are idempotent: a repeated delivery is skipped. Every payment, approval and refund is added to `payment_ledger`.
+- **Tables are created automatically** on first use. There is no migration step.
+- **Security.** Strict security headers and a CSP, signed admin links, verified webhook signatures, and per-IP rate limits. Secrets are only read on the server.
 
-```json
-{
-  "user": { "login": "octocat", "name": "The Octocat", "avatarUrl": "…", "followers": 1200, "memberSince": 2011 },
-  "year": 2026,
-  "range": { "from": "2026-01-01", "to": "2026-12-04" },
-  "totals": {
-    "contributions": 1342, "commits": 1020, "pullRequests": 84,
-    "issues": 31, "reviews": 112, "reposCreated": 6, "private": 0
-  },
-  "activeDays": 241,
-  "daysInRange": 338,
-  "streaks": {
-    "longest": { "length": 37, "start": "2026-03-02", "end": "2026-04-07" },
-    "current": 5
-  },
-  "peakDay": { "date": "2026-06-14", "count": 48 },
-  "bestWeekday": "Tuesday",
-  "bestMonth": "Jun",
-  "weekendShare": 0.18,
-  "byWeekday": [{ "name": "Sun", "count": 90 }, "…"],
-  "byMonth": [{ "name": "Jan", "count": 101 }, "…"],
-  "calendar": [0, 3, 5, "…one number per day"],
-  "calendarStart": "2026-01-01",
-  "topLanguages": [{ "name": "TypeScript", "color": "#3178c6", "percent": 54 }, "…"],
-  "topRepos": [{ "name": "octocat/hello", "url": "…", "stars": 320, "commits": 410, "language": "TypeScript" }, "…"],
-  "newRepos": 6,
-  "totalStars": 4821,
-  "archetype": { "name": "The On-Call Hero", "blurb": "Never offline. Pager in one hand, commit in the other." }
-}
+### Project layout
+
 ```
-</details>
-
-**Field notes**
-- For the current year, every figure counts up to today.
-- `topLanguages` is weighted by your commits in each repository. If you made fewer than 3 commits that year, it uses the main languages of your own repositories instead.
-- `topRepos` only lists public repositories.
-- `private` is the number of private contributions. It is only above zero if you turned on private contribution counts in your GitHub profile settings.
-
-### `GET /api/card.svg`
-
-Returns a 1200×630 SVG share card and takes the same parameters as `/api/stats`.
-
-```md
-![My 2026 on GitHub](https://gitwrapped.site/api/card.svg?username=octocat&year=2026)
+app/
+  page.js             landing page and story
+  u/[username]/       public profile pages
+  sponsor/            sponsor slots page
+  sitemap.js          sitemap built from the profiles table
+  api/                stats, card.svg, og, vs, batch, wall, health, online, sponsor/*
+components/           Hero, Story, HeadToHead, ShareStudio, Wall, Sponsors, ...
+lib/
+  stats.js            GitHub query and the stats math
+  server.js           validation, caching, developer wall
+  slots.js            sponsor slots, Dodo Payments, refunds, emails
+  db.js / kv.js       Postgres and Redis clients (each falls back to memory)
+  guard.js            rate limits
+deploy/               docker-compose, Caddyfile, backup scripts
 ```
-
-### `GET /api/batch`
-
-Stats for up to 20 users in one call: `/api/batch?usernames=torvalds,gaearon&year=2026`. The server asks GitHub for all of them in a single GraphQL request. Returns `{ year, results: { login: stats | { error, status } } }`. These lookups never appear on the wall.
-
-### Caching
-
-- Results are cached in memory and in Redis (`REDIS_URL`), so restarts and other servers do not refetch them. The current year stays fresh for 15 minutes; past years for 24 hours.
-- When several requests ask for the same user at once, the server makes one GitHub call for all of them.
-- If GitHub is down or rate-limits the app, the server returns a copy up to 7 days old instead of an error.
-- A username that does not exist is remembered for 10 minutes.
-- `/api/wall` sends an ETag, so a poll returns `304` when nothing has changed. The page polls every 20 s, and stops while the tab is hidden.
-
-### `GET /api/wall`
-
-The number of unique developers who have unwrapped, and the latest 20 of them.
-
-```json
-{ "count": 128, "latest": [{ "login": "octocat", "avatarUrl": "…" }] }
-```
-
-### `GET /api/health`
-
-```json
-{ "ok": true, "token": true }
-```
-
-### Errors
-
-| Status | Meaning |
-|---|---|
-| `400` | The username or year is invalid |
-| `404` | That GitHub user doesn't exist |
-| `500` | The token is missing or invalid |
-| `502` | GitHub's API returned an error or hit its rate limit |
-
-Error responses look like `{ "error": "message" }`.
 
 ---
-
-## Developer archetypes
-
-The first rule that matches decides your archetype:
-
-| Archetype | When it's assigned |
-|---|---|
-| 👀 **The Lurker** | No contributions that year |
-| ☕ **The Staff Engineer** | More than 20 reviews, and reviews exceed 50% of commits |
-| 🚀 **The 10x Teammate** | More than 15 PRs, and PRs exceed 30% of commits |
-| 🐛 **The Bug Bounty Hunter** | More than 15 issues, and more issues than PRs |
-| 📟 **The On-Call Hero** | A longest streak of 30 days or more |
-| 🌙 **The Side-Project Founder** | More than 35% of contributions on weekends |
-| 💡 **The Idea Guy** | 10 or more new repositories that year |
-| 🍕 **The Hackathon Legend** | 40 or more contributions in a single day |
-| 🧙 **The Senior Dev** | Everyone else |
-
-To change the rules, edit `archetype()` in [`lib/stats.js`](lib/stats.js).
-
----
-
-## Sponsor slots (Dodo Payments)
-
-Each story has 8 numbered slides, and each slide can carry one sponsor for the season (the calendar year). Slots are sold one-time through [Dodo Payments](https://dodopayments.com). The first slot costs **$99**, and every slot taken raises the next one by **$100**, so the eighth costs $799.
-
-**Setup**
-
-1. In Dodo, create a **one-time** product (for example "Story slide sponsorship") and turn on **Pay What You Want** with a minimum price of $99. The server sets the real price at checkout.
-2. Add a webhook pointing to `https://gitwrapped.site/api/sponsor/webhook`, subscribed to `payment.succeeded`, `payment.failed` and `payment.cancelled`.
-3. Add these to `.env.local`:
-
-```bash
-DODO_API_KEY=...            # test or live API key
-DODO_PRODUCT_ID=pdt_...     # the product from step 1
-DODO_WEBHOOK_SECRET=whsec_...
-DODO_ENV=test               # "live" when you go live
-SITE_URL=https://gitwrapped.site   # where Dodo sends buyers back to; also used in email links
-ADMIN_EMAIL=you@example.com    # gets "new sponsor" emails with Approve / Reject links
-RESEND_API_KEY=re_...          # https://resend.com, for all sponsor emails
-EMAIL_FROM="Git Wrapped <sponsors@gitwrapped.site>"  # a sender on a domain verified in Resend
-REVIEW_SECRET=long-random-string  # signs the Approve / Reject links
-```
-
-**How a sale works**
-
-- A buyer picks a free slide on `/sponsor` and fills in a brand name, website, optional tagline and email.
-- The server reserves that slot for 15 minutes and opens a Dodo checkout at the current price.
-- When Dodo reports `payment.succeeded`, the slot shows as sold and goes **into review**. You get an email with **Approve** and **Reject & refund** buttons, and the sponsor gets a "reserved, under review" email.
-- **Approve** puts the card live on that slide. **Reject** refunds 90% through Dodo (a 10% processing fee is kept) and reopens the slot. With no decision, the sponsor goes live automatically after 48 hours.
-- A failed or cancelled payment frees the slot at once, and a refund made in the Dodo dashboard reopens it too (subscribe the webhook to `refund.succeeded` and `refund.failed` as well).
-- Every payment, approval, rejection and refund is appended to the Redis list `payments:<season>` (read it with `redis-cli LRANGE payments:2026 0 -1`).
-- Slot state lives in the Redis key `slots:<season>`. Changes take a Redis lock, so two buyers can never get the same slide, even with several servers.
-
-| Endpoint | What it does |
-|---|---|
-| `GET /api/sponsor/slots` | The 8 slots, who owns them, and the next price in cents |
-| `POST /api/sponsor/checkout` | `{ slot, name, url, tagline?, email }` → `{ url }` of the Dodo checkout |
-| `POST /api/sponsor/webhook` | Dodo events, verified with the Standard Webhooks signature |
 
 ## Configuration
 
-Set these in `.env.local`, in `.env` or in the environment:
+Every variable is listed with a comment in [.env.example](.env.example).
 
-| Variable | Default | Description |
-|---|---|---|
-| `GITHUB_TOKEN` | — | **Required.** Your GitHub personal access token |
-| `PORT` | `3000` | The port the server listens on |
-
-Results are kept in memory for **10 minutes**, and the cache holds up to 500 entries. To change this, edit `CACHE_MS` in `lib/server.js`.
-
-The developer wall is stored in Redis (`wall:*` keys).
-
----
-
-## Project structure
-
-```
-├── app/
-│   ├── layout.js            # Fonts, metadata, theme script
-│   ├── page.js              # Landing page
-│   ├── globals.css          # All styles, both themes
-│   └── api/
-│       ├── stats/route.js   # GET /api/stats
-│       ├── card.svg/route.js# GET /api/card.svg
-│       ├── wall/route.js    # GET /api/wall
-│       └── health/route.js  # GET /api/health
-├── components/
-│   ├── Hero.jsx             # One-screen hero, search form, opens the story
-│   ├── YearGrid.jsx         # The year spelled in contribution squares
-│   ├── Wall.jsx             # Developer count and avatar rows
-│   ├── Story.jsx            # The 11 story slides
-│   ├── ThemeToggle.jsx      # Black / white switch
-│   └── util.js              # Count-up and grow animations
-├── lib/
-│   ├── stats.js             # GitHub GraphQL query and stats calculations
-│   ├── card.js              # SVG share card renderer
-│   └── server.js            # Validation, cache, developer wall storage
-└── .env.local               # Your token (not committed)
-```
-
----
-
-## How it works
-
-1. **A single GraphQL request.** `lib/stats.js` fetches the user's contribution calendar, contribution totals, commits per repository and repositories in one call to GitHub, limited to the chosen year.
-2. **Calculation.** Daily counts become streaks, weekday and month totals, the peak day and the weekend share. Languages are weighted by how many commits you made in each repository.
-3. **Archetype.** Simple rules applied to your stats pick your type.
-4. **Display.** The UI fetches `/api/stats` and builds the slides. The share card is the same data drawn as SVG on the server.
-
----
-
-## Deployment
-
-**Vercel**
-1. Import the repository at vercel.com/new.
-2. Add the `GITHUB_TOKEN` environment variable.
-3. Deploy.
-
-> All state lives in Redis (`lib/kv.js`). Set `REDIS_URL`; without it the app keeps data in memory only, which is fine for local dev but is lost on restart. Turn on Redis persistence (`appendonly yes`) on the VPS so payments and slots survive a reboot.
-
-**Render, Railway or Fly.io**
-- Build command: `npm install && npm run build`
-- Start command: `npm start`
-- Environment variable: `GITHUB_TOKEN`
-
-**Your own server (VPS)**
-```bash
-npm install && npm run build
-GITHUB_TOKEN=ghp_xxx PORT=8080 npm start
-```
-Use pm2 or systemd to keep it running, and put a reverse proxy such as nginx or Caddy in front for HTTPS.
-
-> GitHub's rate limit for GraphQL is 5,000 points per hour per token. The built-in cache keeps a busy public deployment within that limit.
-
----
-
-## Troubleshooting
-
-| Problem | Fix |
+| Variable | Needed for |
 |---|---|
-| `Server is missing GITHUB_TOKEN` | Check that `.env.local` is in the project root and contains `GITHUB_TOKEN=...` with no quotes. Then restart the server. |
-| `GitHub token is missing or invalid` | The token has expired or was copied incorrectly. Create a new one. |
-| `User not found` | Check the spelling of the username. |
-| Everything shows 0 | The user may have no public activity that year. Try another year. |
-| Next.js says your Node version is too old | Upgrade to Node 20.9 or newer and run `node -v` to confirm. |
-| Port already in use | Run on another port, for example `PORT=4000 npm start`. |
+| `GITHUB_TOKEN` | **Required.** GitHub API access |
+| `SITE_URL` | Canonical links, share images, emails (default `https://gitwrapped.site`) |
+| `DATABASE_URL` | Postgres: sponsor slots, payments, sitemap profiles |
+| `REDIS_URL` | Redis: cache, developer wall, rate limits |
+| `DODO_API_KEY`, `DODO_PRODUCT_ID`, `DODO_WEBHOOK_SECRET`, `DODO_ENV` | Sponsor payments |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL`, `REVIEW_SECRET` | Sponsor emails and approve/reject links |
+| `UMAMI_URL`, `UMAMI_WEBSITE_ID`, `UMAMI_USERNAME`, `UMAMI_PASSWORD` | Optional "devs online now" badge |
 
 ---
+
+## Deploy
+
+**With the Dockerfile** (Coolify, Railway, Fly.io or plain Docker):
+
+```bash
+docker build -t gitwrapped .
+docker run -p 3000:3000 --env-file .env gitwrapped
+```
+
+The image runs as a non-root user and has a health check on `/api/health`. Put Postgres and Redis on the same private network, and don't expose their ports.
+
+**With Docker Compose**, which includes Caddy for HTTPS, Postgres, Redis and backups: see [deploy/docker-compose.yml](deploy/docker-compose.yml) and [deploy/backup.sh](deploy/backup.sh).
+
+---
+
+## Sponsor slots
+
+Each season has 8 story slides that brands can sponsor. Slots are sold first come, first served. The first costs $99, each next one costs $100 more, and tax is added at checkout.
+
+1. A buyer fills in the form on `/sponsor`. The server holds the next open slot for 15 minutes and opens a [Dodo Payments](https://dodopayments.com) checkout.
+2. When the payment succeeds, the slot goes into review. The admin gets an email with signed **Approve** and **Reject** links, and a backup of the slot.
+3. **Approve** puts the sponsor live. **Reject** refunds 90% of the price and reopens the slot. If the payment method only allows full refunds, the admin can refund in full instead. With no decision, the sponsor goes live automatically after 48 hours.
+
+Dodo setup:
+- Create a one-time **Pay What You Want** product.
+- Add a webhook to `/api/sponsor/webhook`.
+- Give the API key these permissions: Payments Read, Refunds Write, Customers Write and Checkout Sessions Write.
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome. For bigger changes, open an issue first so we can talk about it.
+
+To report a security issue, see [SECURITY.md](SECURITY.md). Please don't open a public issue for it.
 
 ## Credits
 
-This project was inspired by [gabriel-pineda/git-wrapped-api](https://github.com/gabriel-pineda/git-wrapped-api) and rewritten from scratch with a new design and more stats.
+Inspired by [gabriel-pineda/git-wrapped-api](https://github.com/gabriel-pineda/git-wrapped-api), and rewritten from scratch with a new design and more stats.
 
 ## License
 
-MIT
-
-### Redis on the VPS (persistence and backups)
-
-Redis holds the sponsor slots and the payments ledger, so it must survive reboots and be backed up.
-
-1. **Persistence:** use [deploy/redis.conf](deploy/redis.conf) (append-only file synced every second, snapshots, local-only, password, no eviction). Restart Redis, then check with `redis-cli CONFIG GET appendonly`.
-2. **Backups:** install [deploy/redis-backup.sh](deploy/redis-backup.sh) and run it daily from cron (instructions at the top of the file). It keeps 14 days of snapshots plus readable copies of `slots` and `payments`, and can rsync them to another machine with `REMOTE=`.
-3. **Second record:** every payment, approval and refund also exists in the Dodo dashboard and in the admin emails, so the money history can be rebuilt even without Redis.
-
-To restore: stop Redis, put the backup `dump.rdb` in the Redis `dir` (and move the `appendonlydir` aside), start Redis.
-
-### Deploy on a VPS with Docker
-
-Everything runs from [deploy/docker-compose.yml](deploy/docker-compose.yml): Caddy (automatic HTTPS) → 2 app replicas → Postgres (sponsor slots, payments ledger, webhook events) + Redis (stats cache, wall).
-
-1. Point your domain at the VPS. Open only ports 22, 80 and 443 in the firewall.
-2. `git clone` the repo, `cp .env.example .env`, and fill in `DOMAIN`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `GITHUB_TOKEN`, the Dodo, Resend and `ADMIN_EMAIL` values.
-3. `docker compose -f deploy/docker-compose.yml up -d --build`
-4. Nightly backups: add the cron line from the top of [deploy/backup.sh](deploy/backup.sh). Set `REMOTE=` so copies leave the VPS.
-
-Update: `git pull && docker compose -f deploy/docker-compose.yml up -d --build`.
-Database tables are created automatically on first use. Inspect money records with
-`docker compose -f deploy/docker-compose.yml exec postgres psql -U wrapped -c "select * from payment_ledger order by at desc"`.
+[MIT](LICENSE) © 2026 Aby Varghese
