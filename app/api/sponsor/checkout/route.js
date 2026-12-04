@@ -25,6 +25,6 @@ export async function POST(req) {
   } catch (e) {
     const status = e instanceof SlotError ? e.status : 500;
     if (status >= 500) console.error(e);
-    return Response.json({ error: e.message }, { status });
+    return Response.json({ error: e instanceof SlotError ? e.message : 'Something went wrong. Try again in a minute.' }, { status });
   }
 }

@@ -1,10 +1,11 @@
-import { SPONSORS } from './Sponsors';
+import { liveSponsors } from '@/lib/slots';
 
 const REPO = 'https://github.com/AbyvargheseMandapathel/github-unwrapped';
 const YEAR = new Date().getFullYear();
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
-export default function Footer() {
+export default async function Footer() {
+  const SPONSORS = await liveSponsors();
   return (
     <footer className="ft ftm">
       <div className="dx-wrap">
@@ -23,8 +24,9 @@ export default function Footer() {
         <div className="ft-band" id="sponsor">
           <span className="ft-band-label">Sponsored by</span>
           <div className="ft-band-logos">
+            {SPONSORS.length === 0 && <a href="/sponsor" className="ft-band-empty">Your brand here</a>}
             {SPONSORS.map((sp) => (
-              <a key={sp.name} href={sp.url} target="_blank" rel="noopener noreferrer sponsored" title={sp.name}>
+              <a key={sp.n} href={sp.url} target="_blank" rel="noopener noreferrer sponsored" title={sp.name}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {sp.logo ? <img src={sp.logo} alt={sp.name} /> : sp.name}
               </a>

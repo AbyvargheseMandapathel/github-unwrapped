@@ -1166,7 +1166,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .sp-intro { text-align: center; font-size: 16px; line-height: 1.6; color: var(--tx3); }
 .sp-intro a { color: var(--tx2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ln2); }
 .sp-intro a:hover { color: var(--tx); text-decoration-color: currentColor; }
-.sp-grid { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 1280px; margin: 30px auto 0; border: 1px solid var(--ln2); border-radius: 14px; overflow: hidden; background: var(--ln2); gap: 1px; }
+.sp-grid { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 1280px; margin: 30px auto 0; border: 1px solid var(--ln2); border-radius: 14px; overflow: hidden; background: var(--ln2); gap: 1px; }
 .sp-cell { display: flex; align-items: center; justify-content: center; gap: 8px; height: 90px; padding: 0 18px; background: var(--s0); color: var(--tx); text-decoration: none; transition: background .2s; }
 .sp-cell:hover { background: var(--s2); }
 .sp-cell img { max-height: 30px; max-width: 80%; filter: grayscale(1) brightness(1.8); transition: filter .2s; }
@@ -1416,3 +1416,11 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .u-years a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--ln); color: var(--tx3); font: 700 14px var(--mono); text-decoration: none; }
 .u-years a[aria-current] { background: #39D353; border-color: #39D353; color: #000; }
 @media (max-width: 760px) { .u-stats { grid-template-columns: 1fr 1fr; } .u-two { grid-template-columns: 1fr; } .u-stats b { font-size: 26px; } }
+.spn-paid.spn-failed { background: rgba(229,83,75,.12); border-color: rgba(229,83,75,.4); color: var(--tx); }
+
+/* Head to head: share row under the scoreboard */
+.h2h-share { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+.h2h-sbtn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--ln2); background: transparent; color: var(--tx); font: 700 14px var(--hero, inherit); text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.h2h-sbtn:hover { border-color: var(--tx3); transform: translateY(-1px); }
+.h2h-sbtn.main { background: #39D353; border-color: #39D353; color: #000; }
+.h2h-sbtn.main:hover { background: #2fc048; }

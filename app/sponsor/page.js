@@ -2,6 +2,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import Footer from '@/components/Footer';
 import { getWall } from '@/lib/server';
 import SlotCheckout from '@/components/SlotCheckout';
+import CleanUrl from '@/components/CleanUrl';
 import { dollars, publicSlots } from '@/lib/slots';
 
 export const dynamic = 'force-dynamic';
@@ -23,14 +24,18 @@ const FAQ = [
   ['How many slots are there?', 'Eight, one per story slide, and never more. When all eight are sold, the season is sold out.'],
   ['How long does a sponsorship run?', 'One payment covers the whole season (the calendar year). Slots open again for the next season.'],
   ['Why does the price go up?', 'There are only 8 slots. The first costs $99 and each one after it costs $100 more, so early sponsors pay the least.'],
-  ['What do you need from me?', 'Your brand name, website, an optional one-line tagline and an optional square logo link. You fill them in before you pay.'],
+  ['What do you need from me?', 'Your brand name, website, a one-line tagline, a square logo link, an email for the receipt and a way to reach you. You fill them in before you pay.'],
   ['Do you review sponsors?', 'Yes. Every sponsor is reviewed within 48 hours of payment, and we favour developer tools. If a sponsor isn\'t a fit, we refund the payment minus a 10% processing fee. If we haven\'t replied within 48 hours, your card goes live automatically.'],
   ['Can I ask before paying, or verify my brand?', 'Yes. DM @abyvarghese2000 on X (x.com/abyvarghese2000) before you pay, or any time you need help with your slot.'],
   ['Can I sponsor for a single launch?', 'Yes. Open a request and say which dates you want; a one-off week is fine.'],
 ];
 
 export default async function SponsorPage({ searchParams }) {
-  const paid = Number((await searchParams)?.paid) || null;
+  const q = await searchParams;
+  const paid = Number(q?.paid) || null;
+  // Dodo appends payment_id, status and email to the return URL; only the status matters here.
+  const status = typeof q?.status === 'string' ? q.status : 'succeeded';
+  const failed = paid && status !== 'succeeded';
   const inv = await publicSlots();
   const price = dollars(inv.nextPrice);
   const wall = await getWall();
@@ -62,7 +67,9 @@ export default async function SponsorPage({ searchParams }) {
         {/* Hero */}
         <section className="dx-wrap spn-hero">
           <p className="spn-eye"><i />Sponsorship · {YEAR} season · <b className="spn-left">{left ? `${left} of 8 slots left · ${price} now` : 'Sold out'}</b></p>
-          {paid && <p className="spn-paid">Payment received for slide {String(paid).padStart(2, '0')}. Thank you! Your slot is reserved. We review every sponsor and you'll get an email within 48 hours.</p>}
+          {paid && <CleanUrl />}
+          {failed && <p className="spn-paid spn-failed">The payment didn&apos;t go through ({status.replace(/[^a-z_]/gi, '')}), so nothing was charged and slide {String(paid).padStart(2, '0')} is free again. You can try again below.</p>}
+          {paid && !failed && <p className="spn-paid">Payment received for slide {String(paid).padStart(2, '0')}. Thank you! Your slot is reserved. We review every sponsor and you'll get an email within 48 hours.</p>}
           <h1>Be part of<br />every dev&apos;s <span>year.</span></h1>
           <p className="spn-lede">Git Wrapped turns a developer&apos;s GitHub year into a story they share. Sponsors sit right next to that moment, in front of an audience that builds things.</p>
           <div className="spn-ctas">

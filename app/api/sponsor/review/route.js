@@ -35,6 +35,8 @@ export async function POST(req) {
     const what = link.action === 'approve' ? 'is live' : 'was refunded and the slot is open again';
     return page('Done', `<h1>${r === 'already' ? 'Already handled' : 'Done'}</h1><p>Slide ${link.slot} ${what}. The sponsor has been emailed.</p><p><a href="/sponsor">Open the sponsor page</a></p>`);
   } catch (e) {
-    return page('Error', `<h1>Couldn't finish that</h1><p>${esc(e.message)}</p>`, e.status || 500);
+    if (!e.status) console.error('Review action failed', e);
+    const msg = e.status ? e.message : 'Something went wrong. Check the server logs and the Dodo dashboard.';
+    return page('Error', `<h1>Couldn't finish that</h1><p>${esc(msg)}</p>`, e.status || 500);
   }
 }

@@ -1,18 +1,13 @@
-const REPO = 'https://github.com/AbyvargheseMandapathel/github-unwrapped';
+import { liveSponsors, SLOT_COUNT } from '@/lib/slots';
+
 const ASK = '/sponsor';
 
-// Add real sponsors here: { name, logo: '/sponsors/name.svg', url }. Empty slots fill the rest.
-// PLACEHOLDERS: replace with real sponsors before launch.
-export const SPONSORS = [
-  { name: 'Sponsor One', url: 'https://example.com' },
-  { name: 'Sponsor Two', url: 'https://example.com' },
-  { name: 'Sponsor Three', url: 'https://example.com' },
-];
-const SLOTS = 10; // cells in the sponsor grid (5 x 2)
+// Sponsors come from the 8 story slots: a sponsor appears here as soon as it is approved
+// (or auto-approved after 48 hours). Open slots show "Your logo".
 
-
-export default function Sponsors() {
-  const open = Math.max(0, SLOTS - SPONSORS.length);
+export default async function Sponsors() {
+  const SPONSORS = await liveSponsors();
+  const open = Math.max(0, SLOT_COUNT - SPONSORS.length);
   return (
     <section className="sp" aria-label="Sponsors">
       <div className="dx-wrap">
@@ -22,7 +17,7 @@ export default function Sponsors() {
         </p>
         <div className="sp-grid">
           {SPONSORS.map((s) => (
-            <a key={s.name} className="sp-cell" href={s.url} target="_blank" rel="noopener noreferrer sponsored" title={s.name}>
+            <a key={s.n} className="sp-cell" href={s.url} target="_blank" rel="noopener noreferrer sponsored" title={s.name}>
               {s.logo
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={s.logo} alt={s.name} />
@@ -39,9 +34,10 @@ export default function Sponsors() {
 }
 
 /** Thin bar above the nav that names the sponsors, or asks for one while there are none. */
-export function AnnouncementBar() {
+export async function AnnouncementBar() {
+  const SPONSORS = await liveSponsors();
   const names = SPONSORS.map((s) => (
-    <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer sponsored">{s.name}</a>
+    <a key={s.n} href={s.url} target="_blank" rel="noopener noreferrer sponsored">{s.name}</a>
   ));
   return (
     <div className="ab" role="region" aria-label="Announcement">
