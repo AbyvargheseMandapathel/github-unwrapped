@@ -2,10 +2,11 @@ import { cmd } from '@/lib/kv';
 import { SITE as site } from '@/lib/site';
 import { hasDb, ready, sql } from '@/lib/db';
 
-// Regenerated at most once an hour. Lists the home page, the sponsor page and every developer
+// Built on each request (one indexed query), so new profiles show up at once and the build,
+// which has no database, never bakes in an empty list. Lists the home page, the sponsor page and every developer
 // who has unwrapped: from Postgres (permanent) when DATABASE_URL is set, otherwise from Redis.
 // Google allows 50,000 URLs per sitemap; the most recently active profiles come first.
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 const MAX_PROFILES = 49000;
 const THIS_YEAR = new Date().getUTCFullYear();
 

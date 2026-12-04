@@ -138,7 +138,7 @@ export default async function UserPage({ params, searchParams }) {
             <section className="u-card">
               <h2>Top repositories</h2>
               <ul className="u-list">{s.topRepos.map((r) => (
-                <li key={r.name}><a href={r.url} rel="noopener noreferrer nofollow" target="_blank">{r.name}</a><b>{fmt(r.commits)} commits</b></li>
+                <li key={r.name}><a href={r.url} rel="noopener noreferrer nofollow" target="_blank" title={r.name}>{r.name.replace(new RegExp(`^${user.login}/`, 'i'), '')}</a><b>{fmt(r.commits)} commits</b></li>
               ))}</ul>
             </section>
           )}
