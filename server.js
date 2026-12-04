@@ -1,6 +1,6 @@
 // Zero-dependency server: JSON API, SVG card, and the static story UI.
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,23 @@ const PORT = Number(process.env.PORT) || 3000;
 const TOKEN = process.env.GITHUB_TOKEN;
 const CACHE_MS = 10 * 60 * 1000;
 const cache = new Map();
+
+// Wall of developers who unwrapped: unique count + latest 20, persisted to data/wrapped.json
+const WALL_FILE = join(root, 'data', 'wrapped.json');
+let wall = { logins: [], latest: [] };
+try { wall = JSON.parse(readFileSync(WALL_FILE, 'utf8')); } catch {}
+const seen = new Set(wall.logins);
+let saveTimer;
+function recordUnwrap(user) {
+  const key = user.login.toLowerCase();
+  if (!seen.has(key)) { seen.add(key); wall.logins.push(key); }
+  wall.latest = [{ login: user.login, avatarUrl: user.avatarUrl }, ...wall.latest.filter((u) => u.login.toLowerCase() !== key)].slice(0, 20);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    await mkdir(join(root, 'data'), { recursive: true });
+    await writeFile(WALL_FILE, JSON.stringify(wall));
+  }, 500);
+}
 
 async function cachedStats(username, year) {
   const key = `${username.toLowerCase()}:${year}`;
@@ -56,9 +73,11 @@ const server = http.createServer(async (req, res) => {
       if (!TOKEN) throw new StatsError('Server is missing GITHUB_TOKEN', 500);
       const { username, year } = parseQuery(url);
       const stats = await cachedStats(username, year);
+      if (url.pathname === '/api/stats') recordUnwrap(stats.user);
       if (url.pathname === '/api/stats') return send(200, JSON.stringify(stats), 'application/json', { 'Cache-Control': 'public, max-age=600' });
       return send(200, renderCard(stats), 'image/svg+xml', { 'Cache-Control': 'public, max-age=600' });
     }
+    if (url.pathname === '/api/wall') return send(200, JSON.stringify({ count: wall.logins.length, latest: wall.latest }));
     if (url.pathname === '/api/health') return send(200, JSON.stringify({ ok: true, token: Boolean(TOKEN) }));
 
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
