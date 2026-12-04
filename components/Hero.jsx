@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Story from './Story';
 import ThemeToggle from './ThemeToggle';
+import YearGrid from './YearGrid';
 import { fmt } from './util';
 
 const NOW = new Date().getFullYear();
@@ -17,56 +18,6 @@ const Bolt = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const Gift = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v9h14v-9M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z" /></svg>;
 const Share = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
 
-// Example values shown on the preview receipt. The real numbers appear in the story.
-const ITEMS = [
-  ['Commits', '4,856'],
-  ['Pull requests', '312'],
-  ['Code reviews', '198'],
-  ['Longest streak', '179 days'],
-  ['Top language', 'TypeScript'],
-];
-const MONTHS = [38, 52, 44, 70, 61, 88, 95, 72, 58, 80, 100, 66]; // barcode bar heights, Jan to Dec
-
-function Receipt({ login }) {
-  const handle = login || 'your-username';
-  const bars = useMemo(() => MONTHS.flatMap((h, i) => [h, Math.max(20, h - 18 - (i % 3) * 9)]), []);
-  return (
-    <div className="rc-stage" aria-hidden="true">
-      <div className="rc-printer">
-        <span className="rc-led" />
-        <span className="rc-brand">git-wrapped · printer</span>
-        <span className="rc-slot" />
-      </div>
-
-      <div className="rc-clip">
-        <div className="rc-paper">
-          <div className="rc-head">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`https://github.com/${login || 'github'}.png?size=96`} alt="" />
-            <div>
-              <b>@{handle}</b>
-              <span>Year in code · {NOW}</span>
-            </div>
-          </div>
-
-          <p className="rc-title">Your {NOW}<br />receipt</p>
-
-          <ul className="rc-items">
-            {ITEMS.map(([k, v]) => <li key={k}><span>{k}</span><i /><b>{v}</b></li>)}
-          </ul>
-
-          <div className="rc-total"><span>Total contributions</span><b>5,644</b></div>
-
-          <div className="rc-bars">{bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
-          <p className="rc-foot">Jan ··········· Dec<br />Thank you for shipping</p>
-
-          <span className="rc-stamp">Shipped</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Hero() {
   const [user, setUser] = useState('');
   const [year, setYear] = useState(NOW);
@@ -74,14 +25,6 @@ export default function Hero() {
   const [busy, setBusy] = useState(false);
   const [stats, setStats] = useState(null);
   const [wall, setWall] = useState(null);
-  const [preview, setPreview] = useState('');
-
-  // Update the preview card's avatar a moment after typing stops.
-  useEffect(() => {
-    const t = setTimeout(() => setPreview(/^[a-zA-Z0-9-]{1,39}$/.test(user.trim()) ? user.trim() : ''), 500);
-    return () => clearTimeout(t);
-  }, [user]);
-
   useEffect(() => {
     fetch('/api/wall').then((r) => r.json()).then(setWall).catch(() => {});
   }, []);
@@ -129,7 +72,7 @@ export default function Hero() {
   const close = () => { setStats(null); history.replaceState(null, '', '/'); };
 
   return (
-    <div className="dx">
+    <div className="dx" id="top">
       <header className="dx-wrap dx-nav">
         <a className="dx-brand" href="/">
           <span className="dx-logo" aria-hidden="true">&lt;/&gt;</span>
@@ -187,7 +130,7 @@ export default function Hero() {
           )}
         </div>
 
-        <Receipt login={preview} />
+        <YearGrid year={NOW} />
       </section>
 
       {stats && <Story stats={stats} onClose={close} />}
