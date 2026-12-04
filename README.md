@@ -2,7 +2,9 @@
 
 **Your year on GitHub, unwrapped.** You get an animated, story-style recap of your contributions, streaks, languages and developer archetype, plus a JSON API and an SVG card you can share.
 
-- ⚡ **No dependencies.** You only need Node.js 18 or newer: no `npm install` and no build step.
+- ⚡ **Next.js App Router.** React components, route handlers for the API and `next/font`. No other dependencies.
+- 🌗 **Black and white themes.** Switch with one click; your choice is remembered.
+- 👥 **Developer wall.** A live count of everyone who has unwrapped, with their avatars.
 - 🎬 **Story UI.** 11 animated full-screen slides that you tap or swipe through, like Instagram stories.
 - 📊 **Detailed stats.** Streaks, your busiest day, your strongest weekday, monthly trends, top languages and top repositories.
 - 🧬 **Developer archetype.** Find out if you're *The Machine*, *The Gatekeeper*, *The Weekend Warrior* or another type.
@@ -28,20 +30,27 @@
 
 ## Quick start
 
+You need **Node.js 20.9 or newer**.
+
 ```bash
-# 1. Go to the project folder
-cd wrapped-2026
+# 1. Install
+npm install
 
 # 2. Add your GitHub token (see below)
 echo GITHUB_TOKEN=ghp_yourTokenHere > .env.local
 
-# 3. Run
-npm start
+# 3. Run in development
+npm run dev
 ```
 
-Open **http://localhost:3000**, enter a GitHub username and click **Unwrap →**.
+Open **http://localhost:3000**, enter a GitHub username and click **See my year**.
 
-For development, `npm run dev` restarts the server whenever you save a file.
+For production:
+
+```bash
+npm run build
+npm start
+```
 
 ---
 
@@ -164,6 +173,14 @@ Returns a 1200×630 SVG share card and takes the same parameters as `/api/stats`
 ![My 2026 on GitHub](https://your-domain.com/api/card.svg?username=octocat&year=2026)
 ```
 
+### `GET /api/wall`
+
+The number of unique developers who have unwrapped, and the latest 20 of them.
+
+```json
+{ "count": 128, "latest": [{ "login": "octocat", "avatarUrl": "…" }] }
+```
+
 ### `GET /api/health`
 
 ```json
@@ -212,22 +229,36 @@ Set these in `.env.local`, in `.env` or in the environment:
 | `GITHUB_TOKEN` | — | **Required.** Your GitHub personal access token |
 | `PORT` | `3000` | The port the server listens on |
 
-Results are kept in memory for **10 minutes**, and the cache holds up to 500 entries. To change this, edit `CACHE_MS` in `server.js`.
+Results are kept in memory for **10 minutes**, and the cache holds up to 500 entries. To change this, edit `CACHE_MS` in `lib/server.js`.
+
+The developer wall is saved to `data/wrapped.json`, which is ignored by git.
 
 ---
 
 ## Project structure
 
 ```
-wrapped-2026/
-├── server.js           # HTTP server: routing, .env loader, cache, static files
+├── app/
+│   ├── layout.js            # Fonts, metadata, theme script
+│   ├── page.js              # Landing page
+│   ├── globals.css          # All styles, both themes
+│   └── api/
+│       ├── stats/route.js   # GET /api/stats
+│       ├── card.svg/route.js# GET /api/card.svg
+│       ├── wall/route.js    # GET /api/wall
+│       └── health/route.js  # GET /api/health
+├── components/
+│   ├── Hero.jsx             # One-screen hero, search form, opens the story
+│   ├── YearGrid.jsx         # The year spelled in contribution squares
+│   ├── Wall.jsx             # Developer count and avatar rows
+│   ├── Story.jsx            # The 11 story slides
+│   ├── ThemeToggle.jsx      # Black / white switch
+│   └── util.js              # Count-up and grow animations
 ├── lib/
-│   ├── stats.js        # GitHub GraphQL query and stats calculations
-│   └── card.js         # SVG share card renderer
-├── public/
-│   └── index.html      # Story UI (HTML, CSS and JS in one file)
-├── package.json
-└── .env.local          # Your token (not committed)
+│   ├── stats.js             # GitHub GraphQL query and stats calculations
+│   ├── card.js              # SVG share card renderer
+│   └── server.js            # Validation, cache, developer wall storage
+└── .env.local               # Your token (not committed)
 ```
 
 ---
@@ -243,16 +274,22 @@ wrapped-2026/
 
 ## Deployment
 
-The app is a plain Node server, so any Node host can run it.
+**Vercel**
+1. Import the repository at vercel.com/new.
+2. Add the `GITHUB_TOKEN` environment variable.
+3. Deploy.
+
+> On Vercel and other serverless hosts the filesystem is temporary, so the developer wall resets now and then. For a permanent wall, run on a server with a disk or move the storage in `lib/server.js` to a database such as Vercel KV or Upstash Redis.
 
 **Render, Railway or Fly.io**
-- Build command: *(none)*
+- Build command: `npm install && npm run build`
 - Start command: `npm start`
 - Environment variable: `GITHUB_TOKEN`
 
 **Your own server (VPS)**
 ```bash
-GITHUB_TOKEN=ghp_xxx PORT=8080 node server.js
+npm install && npm run build
+GITHUB_TOKEN=ghp_xxx PORT=8080 npm start
 ```
 Use pm2 or systemd to keep it running, and put a reverse proxy such as nginx or Caddy in front for HTTPS.
 
@@ -268,7 +305,7 @@ Use pm2 or systemd to keep it running, and put a reverse proxy such as nginx or 
 | `GitHub token is missing or invalid` | The token has expired or was copied incorrectly. Create a new one. |
 | `User not found` | Check the spelling of the username. |
 | Everything shows 0 | The user may have no public activity that year. Try another year. |
-| `SyntaxError: Cannot use import` | Upgrade to Node 18 or newer and run `node -v` to confirm. |
+| Next.js says your Node version is too old | Upgrade to Node 20.9 or newer and run `node -v` to confirm. |
 | Port already in use | Run on another port, for example `PORT=4000 npm start`. |
 
 ---
