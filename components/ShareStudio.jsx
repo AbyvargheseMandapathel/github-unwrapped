@@ -76,6 +76,26 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
   }, [onClose]);
   const canNative = typeof navigator !== 'undefined' && !!navigator.share;
 
+  // The share card: a 1200x630 PNG of the year (also the link preview image).
+  const png = `/api/og?username=${s.user.login}&year=${s.year}`;
+  const fileName = `${s.user.login}-git-wrapped-${s.year}.png`;
+  const download = async () => {
+    try {
+      const blob = await fetch(png).then((r) => r.blob());
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: fileName });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch { flash('Could not download. Try again.'); }
+  };
+  // Phones: share the image itself (Instagram, WhatsApp status...) where the browser allows files.
+  const shareImage = async () => {
+    try {
+      const blob = await fetch(png).then((r) => r.blob());
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: `${text} ${url}` });
+      else download();
+    } catch { /* cancelled */ }
+  };
+
   return (
     <div className="sh" onClick={onClose}>
       <div className="sh-box" role="dialog" aria-modal="true" aria-label="Share" onClick={(e) => e.stopPropagation()}>
@@ -83,6 +103,14 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
           <h3>Share</h3>
           <button className="sh-x" onClick={onClose} aria-label="Close" autoFocus>×</button>
         </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="vs-card" src={png} alt={`${s.user.login}'s ${s.year} share card`} width={1200} height={630} />
+        <div className="vs-acts sh-acts">
+          <button type="button" className="vs-btn main" onClick={shareImage}>Share image</button>
+          <button type="button" className="vs-btn" onClick={download}>Download PNG</button>
+          <button type="button" className="vs-btn" onClick={() => copy(url, 'Link copied')}>Copy link</button>
+        </div>
+
         <p className="sh-label">Post your link</p>
         <div className="sh-grid">
           {links.map(([name, href]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer">{name}</a>)}

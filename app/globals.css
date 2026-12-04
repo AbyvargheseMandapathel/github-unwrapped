@@ -1465,3 +1465,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .vs-links a { padding: 11px 8px; border-radius: 12px; background: #1A1A1A; color: #F5F5F2; text-align: center; font-weight: 700; font-size: 14px; text-decoration: none; }
 .vs-links a:hover { background: #242424; }
 @media (max-width: 560px) { .vs-acts { grid-template-columns: 1fr; } .vs-links { grid-template-columns: repeat(2, 1fr); } }
+/* Story share sheet: card on top (reuses the head-to-head card styles) */
+.sh-box .vs-card { margin-bottom: 4px; }
+.sh-box .vs-btn { color: inherit; }
+.sh-acts { margin-bottom: 6px; }
