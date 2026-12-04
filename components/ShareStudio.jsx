@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { fmt } from './util';
 import { ACCENTS, CARDS, STYLES, avatar } from './cards';
+import { getStats } from './data';
 
 /* ---------- Compare (vs last year / vs a friend) ---------- */
 
@@ -102,9 +103,9 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
   async function load(login, year, mode) {
     setBusy(true);
     try {
-      const res = await fetch(`/api/stats?username=${encodeURIComponent(login)}&year=${year}&featured=1`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(res.status === 404 ? `No GitHub user called "${login}".` : data.error);
+      const data = await getStats(login, year, { featured: true }).catch((e) => {
+        throw new Error(e.status === 404 ? `No GitHub user called "${login}".` : e.message);
+      });
       setCompare({ mode, b: data });
       setAskFriend(false);
     } catch (e) { flash(e.message || 'GitHub did not respond. Try again.'); }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Story from './Story';
 import ThemeToggle from './ThemeToggle';
 import YearGrid from './YearGrid';
+import { getStats, refreshWall, useWall } from './data';
 import { fmt } from './util';
 
 const NOW = new Date().getFullYear();
@@ -24,10 +25,7 @@ export default function Hero() {
   const [msg, setMsg] = useState({ text: '', err: false });
   const [busy, setBusy] = useState(false);
   const [stats, setStats] = useState(null);
-  const [wall, setWall] = useState(null);
-  useEffect(() => {
-    fetch('/api/wall').then((r) => r.json()).then(setWall).catch(() => {});
-  }, []);
+  const wall = useWall();
 
   async function unwrap(login, y, featured = false) {
     login = login.trim().replace(/^@/, '');
@@ -35,12 +33,13 @@ export default function Hero() {
     setMsg({ text: `Reading ${login}'s ${y} from GitHub…`, err: false });
     setBusy(true);
     try {
-      const res = await fetch(`/api/stats?username=${encodeURIComponent(login)}&year=${y}${featured ? '&featured=1' : ''}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(
-        res.status === 404 ? `There's no GitHub user called "${login}". Check the spelling and try again.` :
-        res.status === 400 ? 'Usernames use only letters, numbers and dashes.' :
-        data.error || 'GitHub did not respond. Try again in a minute.');
+      if (!featured) setTimeout(refreshWall, 300); // show the "Unwrapping…" state
+      const data = await getStats(login, y, { featured }).catch((e) => {
+        throw new Error(
+          e.status === 404 ? `There's no GitHub user called "${login}". Check the spelling and try again.` :
+          e.status === 400 ? 'Usernames use only letters, numbers and dashes.' : e.message);
+      });
+      if (!featured) refreshWall();
       setMsg({ text: '', err: false });
       setStats(data);
       history.replaceState(null, '', `/?u=${data.user.login}&y=${y}`);

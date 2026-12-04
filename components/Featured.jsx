@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ACCENTS, CARDS, STYLES } from './cards';
+import { getMany } from './data';
 
 // Well-known developers with public activity. Each gets a different style and colour.
 const PROFILES = [
@@ -17,12 +18,10 @@ export default function Featured() {
   const [cards, setCards] = useState(() => PROFILES.map((p) => ({ ...p, s: null, failed: false })));
 
   useEffect(() => {
-    PROFILES.forEach((p, i) => {
-      fetch(`/api/stats?username=${p.login}&year=${YEAR}&featured=1`)
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((s) => setCards((cs) => cs.map((c, k) => (k === i ? { ...c, s } : c))))
-        .catch(() => setCards((cs) => cs.map((c, k) => (k === i ? { ...c, failed: true } : c))));
-    });
+    // All six profiles in one request.
+    getMany(PROFILES.map((p) => p.login), YEAR)
+      .then((r) => setCards((cs) => cs.map((c) => (r[c.login] instanceof Error ? { ...c, failed: true } : { ...c, s: r[c.login] }))))
+      .catch(() => setCards((cs) => cs.map((c) => ({ ...c, failed: true }))));
   }, []);
 
   const open = (login) => window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login, year: YEAR, featured: true } }));

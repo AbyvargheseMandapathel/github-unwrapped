@@ -173,6 +173,18 @@ Returns a 1200×630 SVG share card and takes the same parameters as `/api/stats`
 ![My 2026 on GitHub](https://your-domain.com/api/card.svg?username=octocat&year=2026)
 ```
 
+### `GET /api/batch`
+
+Stats for up to 20 users in one call: `/api/batch?usernames=torvalds,gaearon&year=2026`. The server asks GitHub for all of them in a single GraphQL request. Returns `{ year, results: { login: stats | { error, status } } }`. These lookups never appear on the wall.
+
+### Caching
+
+- Results are cached in memory and in `data/stats-cache.json`, so a restart does not refetch them. The current year stays fresh for 15 minutes; past years for 24 hours.
+- When several requests ask for the same user at once, the server makes one GitHub call for all of them.
+- If GitHub is down or rate-limits the app, the server returns a copy up to 7 days old instead of an error.
+- A username that does not exist is remembered for 10 minutes.
+- `/api/wall` sends an ETag, so a poll returns `304` when nothing has changed. The page polls every 20 s, and stops while the tab is hidden.
+
 ### `GET /api/wall`
 
 The number of unique developers who have unwrapped, and the latest 20 of them.

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { fmt } from './util';
+import { getStats } from './data';
 
 const YEAR = new Date().getFullYear();
 const ROWS = [
@@ -15,10 +16,11 @@ const valid = (v) => /^[a-zA-Z0-9-]{1,39}$/.test(v);
 
 async function load(login) {
   // featured=1 keeps comparisons off the live wall
-  const res = await fetch(`/api/stats?username=${encodeURIComponent(login)}&year=${YEAR}&featured=1`);
-  const data = await res.json();
-  if (!res.ok) throw new Error(res.status === 404 ? `There's no GitHub user called "${login}".` : data.error || 'GitHub did not respond.');
-  return data;
+  try {
+    return await getStats(login, YEAR, { featured: true });
+  } catch (e) {
+    throw new Error(e.status === 404 ? `There's no GitHub user called "${login}".` : e.message);
+  }
 }
 
 function Player({ side, value, onChange, stats, win, placeholder }) {

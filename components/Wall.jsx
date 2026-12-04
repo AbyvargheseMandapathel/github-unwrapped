@@ -1,6 +1,7 @@
 'use client';
 import { cloneElement, useEffect, useState } from 'react';
 import { fmt } from './util';
+import { useWall } from './data';
 
 const FRAMES = ['#C4B5FD', '#F2E8DA', '#9CC9F5', '#C6F432', '#2A2A2A', '#FF9ECF'];
 const TILTS = [-6, 4, -3, 5, -5, 3, -4, 6];
@@ -42,15 +43,7 @@ function Placeholder({ i }) {
 }
 
 export default function Wall() {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    let alive = true;
-    const load = () => fetch('/api/wall').then((r) => r.json()).then((d) => alive && setData(d)).catch(() => {});
-    load();
-    const t = setInterval(load, 15000);
-    return () => { alive = false; clearInterval(t); };
-  }, []);
+  const data = useWall();
 
   const count = data?.count ?? 0;
   const latest = data?.latest ?? [];

@@ -1,3 +1,5 @@
+import FooterCta from './FooterCta';
+
 const REPO = 'https://github.com/AbyvargheseMandapathel/github-unwrapped';
 const YEAR = new Date().getFullYear();
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
@@ -6,10 +8,7 @@ export default function Footer() {
   return (
     <footer className="ft">
       <div className="dx-wrap">
-        <div className="ft-cta">
-          <h2>Your year<br />is <span>waiting.</span></h2>
-          <a className="ft-btn" href="#u">Wrap my {YEAR}</a>
-        </div>
+        <FooterCta />
 
         <div className="ft-grid">
           <div className="ft-brand">

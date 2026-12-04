@@ -1,5 +1,5 @@
 import { renderCard } from '@/lib/card';
-import { cachedStats, errorResponse, parseQuery } from '@/lib/server';
+import { cacheHeaders, cachedStats, errorResponse, parseQuery } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +10,7 @@ export async function GET(req) {
     return new Response(renderCard(stats), {
       headers: {
         'Content-Type': 'image/svg+xml',
-        'Cache-Control': 'public, max-age=600',
-        'Access-Control-Allow-Origin': '*',
+        ...cacheHeaders(year),
       },
     });
   } catch (err) {

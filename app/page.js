@@ -3,11 +3,12 @@ import Wall from '@/components/Wall';
 import Featured from '@/components/Featured';
 import HeadToHead from '@/components/HeadToHead';
 import Footer from '@/components/Footer';
-import Sponsors from '@/components/Sponsors';
+import Sponsors, { AnnouncementBar } from '@/components/Sponsors';
 
 export default function Page() {
   return (
     <>
+      <AnnouncementBar />
       <Hero />
       <Sponsors />
       <main>
