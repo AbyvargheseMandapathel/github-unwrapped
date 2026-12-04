@@ -10,9 +10,6 @@ export const SPONSORS = [
 ];
 const SLOTS = 10; // cells in the sponsor grid (5 x 2)
 
-// One sponsor per story slide (01 Total … 08 Repos). null = open slot that links to /sponsor.
-// Shape: { name, url, tagline?, logo? }
-export const STORY_SPONSORS = [null, null, null, null, null, null, null, null];
 
 export default function Sponsors() {
   const open = Math.max(0, SLOTS - SPONSORS.length);

@@ -1,43 +1,41 @@
 import ThemeToggle from '@/components/ThemeToggle';
 import Footer from '@/components/Footer';
 import { getWall } from '@/lib/server';
-import { STORY_SPONSORS } from '@/components/Sponsors';
+import SlotCheckout from '@/components/SlotCheckout';
+import { dollars, publicSlots } from '@/lib/slots';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Sponsor Git Wrapped',
-  description: 'Put your brand in front of every developer who replays their year on GitHub.',
+  title: 'Sponsor',
+  description: 'Eight story slides, one sponsor each. Put your dev tool in front of every developer who replays their year on GitHub.',
+  alternates: { canonical: '/sponsor' },
+  openGraph: { title: 'Sponsor Git Wrapped', url: '/sponsor' },
 };
 
-const REPO = 'https://github.com/AbyvargheseMandapathel/github-unwrapped';
 const YEAR = new Date().getFullYear();
-const ask = (slot) => `${REPO}/issues/new?title=${encodeURIComponent(`Sponsorship: ${slot}`)}&body=${encodeURIComponent('Company:\nWebsite:\nSlide (01-08):\nAnything else:\n')}`;
 const fmt = (n) => n.toLocaleString('en-US');
 
-// The 8 story slides a sponsor can own, in order (matches STORY_SPONSORS).
-const SLIDES = ['The total', 'The breakdown', 'The grid', 'The streak', 'The rhythm', 'The peak', 'The languages', 'The repos'];
 
 const FAQ = [
   ['Who sees my brand?', 'Developers who open Git Wrapped to replay their GitHub year, plus everyone who clicks the links they share. Most visits cluster in December and January.'],
   ['Do you track visitors or sell data?', 'No. There are no ad trackers or cookies for sponsors. Your link is a plain link, so add your own UTM tags if you want to measure clicks.'],
-  ['How many slots are there?', 'Eight, one per story slide, and never more. When all eight are taken, new requests go on a waiting list.'],
-  ['How long does a sponsorship run?', 'Month to month. Cancel any time, and your slot opens up at the end of the month.'],
-  ['What do you need from me?', 'Your name, a link, a short tagline and an SVG logo that reads on both black and white.'],
+  ['How many slots are there?', 'Eight, one per story slide, and never more. When all eight are sold, the season is sold out.'],
+  ['How long does a sponsorship run?', 'One payment covers the whole season (the calendar year). Slots open again for the next season.'],
+  ['Why does the price go up?', 'There are only 8 slots. The first costs $99 and each one after it costs $100 more, so early sponsors pay the least.'],
+  ['What do you need from me?', 'Your brand name, website, an optional one-line tagline and an optional square logo link. You fill them in before you pay.'],
+  ['Do you review sponsors?', 'Yes. Every sponsor is reviewed within 48 hours of payment, and we favour developer tools. If a sponsor isn\'t a fit, we refund the payment minus a 10% processing fee. If we haven\'t replied within 48 hours, your card goes live automatically.'],
+  ['Can I ask before paying, or verify my brand?', 'Yes. DM @abyvarghese2000 on X (x.com/abyvarghese2000) before you pay, or any time you need help with your slot.'],
   ['Can I sponsor for a single launch?', 'Yes. Open a request and say which dates you want; a one-off week is fine.'],
 ];
 
-function GitHubIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true">
-      <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" />
-    </svg>
-  );
-}
-
-export default function SponsorPage() {
+export default async function SponsorPage({ searchParams }) {
+  const paid = Number((await searchParams)?.paid) || null;
+  const inv = await publicSlots();
+  const price = dollars(inv.nextPrice);
   const wall = getWall();
-  const left = STORY_SPONSORS.filter((x) => !x).length;
+  const left = inv.left;
+  const next = inv.slots.find((x) => x.status === 'open')?.n;
   const stats = [
     [fmt(wall.count), 'developers have wrapped'],
     [fmt(wall.totals.contributions), 'contributions replayed'],
@@ -49,7 +47,7 @@ export default function SponsorPage() {
       <div className="dx spn">
         <header className="dx-wrap dx-nav">
           <a className="dx-brand" href="/">
-            <span className="dx-logo" aria-hidden="true">&lt;/&gt;</span>
+            <span className="dx-logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
             Git Wrapped <small>{YEAR}</small>
           </a>
           <nav className="dx-links">
@@ -63,11 +61,12 @@ export default function SponsorPage() {
 
         {/* Hero */}
         <section className="dx-wrap spn-hero">
-          <p className="spn-eye"><i />Sponsorship · {YEAR} season · <b className="spn-left">{left} of 8 slots left</b></p>
+          <p className="spn-eye"><i />Sponsorship · {YEAR} season · <b className="spn-left">{left ? `${left} of 8 slots left · ${price} now` : 'Sold out'}</b></p>
+          {paid && <p className="spn-paid">Payment received for slide {String(paid).padStart(2, '0')}. Thank you! Your slot is reserved. We review every sponsor and you'll get an email within 48 hours.</p>}
           <h1>Be part of<br />every dev&apos;s <span>year.</span></h1>
           <p className="spn-lede">Git Wrapped turns a developer&apos;s GitHub year into a story they share. Sponsors sit right next to that moment, in front of an audience that builds things.</p>
           <div className="spn-ctas">
-            <a className="spn-btn" href={ask('Slide slot')} target="_blank" rel="noopener noreferrer">Become a sponsor →</a>
+            <a className="spn-btn" href="#slots">{left ? `Claim a slide · ${price}` : 'Sold out'}</a>
             <a className="spn-ghost" href="#slots">See the 8 slots</a>
           </div>
           <div className="spn-stats">
@@ -85,23 +84,28 @@ export default function SponsorPage() {
             <h2>One sponsor<br />per slide.</h2>
             <p className="spn-sub">Every story has 8 numbered slides. Each one carries a single sponsor card, and that&apos;s the whole inventory.</p>
           </div>
+          <p className="spn-ladder">First come, first served: slides are sold in order, so you get the next open slide. Starts at $99. Every slot taken raises the next one by $100, so the last slot costs {dollars(9900 + 10000 * 7)}.</p>
           <div className="spn-slots">
-            {SLIDES.map((name, i) => {
-              const sp = STORY_SPONSORS[i];
-              return sp ? (
-                <a key={name} className="spn-slot taken" href={sp.url} target="_blank" rel="noopener noreferrer sponsored">
-                  <small>{String(i + 1).padStart(2, '0')} · {name}</small>
-                  <b>{sp.name}</b>
-                  <span>Taken</span>
-                </a>
-              ) : (
-                <a key={name} className="spn-slot" href={ask(`Slide ${String(i + 1).padStart(2, '0')} (${name})`)} target="_blank" rel="noopener noreferrer">
-                  <small>{String(i + 1).padStart(2, '0')} · {name}</small>
-                  <b>Available</b>
-                  <span>Claim this slide →</span>
-                </a>
-              );
-            })}
+            {/* first come, first served: only the lowest open slide can be bought */}
+            {inv.slots.map((x) => (
+              <div key={x.n} className={`spn-slot ${x.status}`}>
+                <small>{String(x.n).padStart(2, '0')} · {x.slide}</small>
+                {x.status === 'sold' ? (
+                  <>
+                    <b>{x.sponsor ? <a href={x.sponsor.url} target="_blank" rel="noopener noreferrer sponsored">{x.sponsor.name}</a> : 'Reserved'}</b>
+                    <span>Sold</span>
+                  </>
+                ) : x.status === 'held' ? (
+                  <><b>On hold</b><span>Someone is checking out</span></>
+                ) : (
+                  x.n === next ? (
+                    <><b>Next up</b><SlotCheckout slide={x.slide} n={x.n} price={price} /></>
+                  ) : (
+                    <><b>Available</b><span>Opens after slide {String(x.n - 1).padStart(2, '0')}</span></>
+                  )
+                )}
+              </div>
+            ))}
           </div>
         </section>
 
@@ -120,7 +124,7 @@ export default function SponsorPage() {
             <article className="spn-place">
               <div className="spn-mock bar"><span className="tag">Sponsors</span><span>Made possible by <b>Your brand</b></span><span className="go">Sponsor →</span></div>
               <h3>Announcement bar</h3>
-              <p>The lime strip at the very top of the page. It&apos;s the first thing every visitor sees.</p>
+              <p>The green strip at the very top of the page. It&apos;s the first thing every visitor sees.</p>
             </article>
             <article className="spn-place">
               <div className="spn-mock strip"><span className="lbl">Supported by</span><span className="logo">Your brand</span><span className="slot" /><span className="slot" /></div>
@@ -132,6 +136,21 @@ export default function SponsorPage() {
               <h3>Footer and README</h3>
               <p>A permanent spot in the footer and in the project README on GitHub.</p>
             </article>
+          </div>
+        </section>
+
+        {/* Review */}
+        <section className="dx-wrap spn-sec" id="review">
+          <div className="spn-review">
+            <div>
+              <p className="spn-eye"><i />Every sponsor is reviewed</p>
+              <h2>Built for developers,<br />sponsored by dev tools.</h2>
+            </div>
+            <div>
+              <p>We review every sponsor within 48 hours of payment. Git Wrapped is for developers, so we favour <b>developer tools, APIs, infrastructure and open-source projects</b>.</p>
+              <p>If a sponsor isn&apos;t a fit, we refund the payment <b>minus a 10% processing fee</b> and the slot opens again. Not sure if you qualify? Ask before you pay.</p>
+              <a className="spn-ghost" href="https://x.com/abyvarghese2000" target="_blank" rel="noopener noreferrer">Ask on X · @abyvarghese2000</a>
+            </div>
           </div>
         </section>
 
@@ -163,9 +182,9 @@ export default function SponsorPage() {
           <div className="spn-cta">
             <div>
               <h2>Let&apos;s wrap {YEAR}<br />together.</h2>
-              <p>Open a sponsorship request on GitHub. You&apos;ll get a reply within two working days.</p>
+              <p>Pick a free slide, pay once, and your card goes live for the whole season.</p>
             </div>
-            <a className="spn-btn dark" href={ask('Slide slot')} target="_blank" rel="noopener noreferrer"><GitHubIcon />Open a request</a>
+            <a className="spn-btn dark" href="#slots">{left ? `Claim a slide · ${price}` : 'See the slots'}</a>
           </div>
         </section>
       </main>

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Count, Grow, fmt } from './util';
 import ShareStudio from './ShareStudio';
-import { STORY_SPONSORS } from './Sponsors';
+import { useStorySponsors } from './data';
 
 // Each slide has its own colour. The chrome (bars, avatar, close) follows `dark`.
 const PALETTES = {
@@ -36,8 +36,9 @@ function Mega({ n, unit }) {
 }
 
 /** Small "presented by" card at the bottom of numbered slides. */
-function SlideSponsor({ n }) {
-  const sp = STORY_SPONSORS[n - 1];
+function SlideSponsor({ n, list }) {
+  if (!list) return null;
+  const sp = list[n - 1];
   if (sp === undefined) return null;
   const stop = (e) => e.stopPropagation();
   return sp ? (
@@ -216,6 +217,7 @@ export default function Story({ stats, onClose }) {
   const last = all.length - 1;
   const [cur, setCur] = useState(0);
   const [paused, setPaused] = useState(false);
+  const sponsors = useStorySponsors();
   const closeRef = useRef(null);
   const press = useRef(null); // { x, y, t } of the current pointer press
   const go = useCallback((i) => setCur(Math.max(0, Math.min(i, last))), [last]);
@@ -277,7 +279,7 @@ export default function Story({ stats, onClose }) {
           </div>
           <div className="sy-tap" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { press.current = null; setPaused(false); }} aria-hidden="true" />
           <div key={cur} className="sy-slide" aria-live="polite">{body}</div>
-          {cur >= 1 && cur <= STORY_SPONSORS.length && <SlideSponsor key={`sp${cur}`} n={cur} />}
+          {cur >= 1 && cur <= 8 && <SlideSponsor key={`sp${cur}`} n={cur} list={sponsors} />}
           <div className="sy-grain" aria-hidden="true" />
         </>}
         {cur === last && (

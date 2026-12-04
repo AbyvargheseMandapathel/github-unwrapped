@@ -1,0 +1,28 @@
+import { SlotError, startCheckout } from '@/lib/slots';
+
+export const dynamic = 'force-dynamic';
+
+const clean = (v, max) => String(v ?? '').trim().slice(0, max);
+
+// POST /api/sponsor/checkout  { name, url, tagline, logo, email, contact }  ->  { url }
+export async function POST(req) {
+  try {
+    const b = await req.json().catch(() => ({}));
+    const name = clean(b.name, 40), url = clean(b.url, 200), tagline = clean(b.tagline, 60), email = clean(b.email, 120), logo = clean(b.logo, 300), contact = clean(b.contact, 120);
+    if (b.agree !== true) throw new SlotError('Please confirm your product is a developer tool and accept the review policy');
+    if (!name) throw new SlotError('Add your brand name');
+    if (!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(url)) throw new SlotError('Add your website, starting with https://');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new SlotError('Add an email for the receipt');
+    if (!contact) throw new SlotError('Add a way for us to reach you');
+    if (!tagline) throw new SlotError('Add a short tagline');
+    if (!/^https:\/\/[^\s]+$/i.test(logo)) throw new SlotError('The logo link must start with https://');
+
+    const origin = process.env.SITE_URL || new URL(req.url).origin;
+    const out = await startCheckout({ sponsor: { name, url, tagline, logo }, email, contact, origin });
+    return Response.json(out);
+  } catch (e) {
+    const status = e instanceof SlotError ? e.status : 500;
+    if (status >= 500) console.error(e);
+    return Response.json({ error: e.message }, { status });
+  }
+}

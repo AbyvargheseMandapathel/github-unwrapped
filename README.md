@@ -232,6 +232,44 @@ To change the rules, edit `archetype()` in [`lib/stats.js`](lib/stats.js).
 
 ---
 
+## Sponsor slots (Dodo Payments)
+
+Each story has 8 numbered slides, and each slide can carry one sponsor for the season (the calendar year). Slots are sold one-time through [Dodo Payments](https://dodopayments.com). The first slot costs **$99**, and every slot taken raises the next one by **$100**, so the eighth costs $799.
+
+**Setup**
+
+1. In Dodo, create a **one-time** product (for example "Story slide sponsorship") and turn on **Pay What You Want** with a minimum price of $99. The server sets the real price at checkout.
+2. Add a webhook pointing to `https://your-domain/api/sponsor/webhook`, subscribed to `payment.succeeded`, `payment.failed` and `payment.cancelled`.
+3. Add these to `.env.local`:
+
+```bash
+DODO_API_KEY=...            # test or live API key
+DODO_PRODUCT_ID=pdt_...     # the product from step 1
+DODO_WEBHOOK_SECRET=whsec_...
+DODO_ENV=test               # "live" when you go live
+SITE_URL=https://your-domain   # where Dodo sends buyers back to; also used in email links
+ADMIN_EMAIL=you@example.com    # gets "new sponsor" emails with Approve / Reject links
+RESEND_API_KEY=re_...          # https://resend.com, for all sponsor emails
+EMAIL_FROM="Git Wrapped <sponsors@your-domain>"  # a sender on a domain verified in Resend
+REVIEW_SECRET=long-random-string  # signs the Approve / Reject links
+```
+
+**How a sale works**
+
+- A buyer picks a free slide on `/sponsor` and fills in a brand name, website, optional tagline and email.
+- The server reserves that slot for 15 minutes and opens a Dodo checkout at the current price.
+- When Dodo reports `payment.succeeded`, the slot shows as sold and goes **into review**. You get an email with **Approve** and **Reject & refund** buttons, and the sponsor gets a "reserved, under review" email.
+- **Approve** puts the card live on that slide. **Reject** refunds 90% through Dodo (a 10% processing fee is kept) and reopens the slot. With no decision, the sponsor goes live automatically after 48 hours.
+- A failed or cancelled payment frees the slot at once, and a refund made in the Dodo dashboard reopens it too (subscribe the webhook to `refund.succeeded` and `refund.failed` as well).
+- Every payment, approval, rejection and refund is recorded in `data/payments.json`.
+- Slot state lives in `data/slots.json`. That file does not survive redeploys on serverless hosts such as Vercel, so move it to a database before taking real payments there.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/sponsor/slots` | The 8 slots, who owns them, and the next price in cents |
+| `POST /api/sponsor/checkout` | `{ slot, name, url, tagline?, email }` → `{ url }` of the Dodo checkout |
+| `POST /api/sponsor/webhook` | Dodo events, verified with the Standard Webhooks signature |
+
 ## Configuration
 
 Set these in `.env.local`, in `.env` or in the environment:

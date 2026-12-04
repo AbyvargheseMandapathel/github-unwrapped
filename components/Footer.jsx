@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="ft ftm">
       <div className="dx-wrap">
         <div className="ftm-top">
-          <a className="ft-logo" href="/"><span>&lt;/&gt;</span>Git Wrapped</a>
+          <a className="ft-logo" href="/"><span><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Git Wrapped</a>
           <nav className="ftm-links" aria-label="Footer">
             <a href="/#wall">Wall</a>
             <a href="/#examples">Examples</a>
