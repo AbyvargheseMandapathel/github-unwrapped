@@ -1,6 +1,7 @@
 import ThemeToggle from '@/components/ThemeToggle';
 import Footer from '@/components/Footer';
 import { getWall } from '@/lib/server';
+import { STORY_SPONSORS } from '@/components/Sponsors';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,33 +12,18 @@ export const metadata = {
 
 const REPO = 'https://github.com/AbyvargheseMandapathel/github-unwrapped';
 const YEAR = new Date().getFullYear();
-const ask = (tier) => `${REPO}/issues/new?title=${encodeURIComponent(`Sponsorship: ${tier}`)}&body=${encodeURIComponent('Company:\nWebsite:\nTier:\nAnything else:\n')}`;
+const ask = (slot) => `${REPO}/issues/new?title=${encodeURIComponent(`Sponsorship: ${slot}`)}&body=${encodeURIComponent('Company:\nWebsite:\nSlide (01-08):\nAnything else:\n')}`;
 const fmt = (n) => n.toLocaleString('en-US');
 
-// PLACEHOLDER PRICES: set real ones before launch.
-const TIERS = [
-  {
-    name: 'Supporter', price: '$49', tone: 'paper',
-    pitch: 'For indie makers and small tools.',
-    perks: ['Name in the announcement bar', 'Link in the footer', 'Thank-you in the README'],
-  },
-  {
-    name: 'Partner', price: '$199', tone: 'lime', hot: true,
-    pitch: 'The best mix of reach and price.',
-    perks: ['Everything in Supporter', 'Logo card in the sponsor strip', 'Logo in the README sponsor table', 'One launch-day post from the project'],
-  },
-  {
-    name: 'Headline', price: '$499', tone: 'ink',
-    pitch: 'One brand owns the season.',
-    perks: ['Everything in Partner', 'First place in every placement', '“Made possible by” line, on its own', 'Only one Headline sponsor at a time'],
-  },
-];
+// The 8 story slides a sponsor can own, in order (matches STORY_SPONSORS).
+const SLIDES = ['The total', 'The breakdown', 'The grid', 'The streak', 'The rhythm', 'The peak', 'The languages', 'The repos'];
 
 const FAQ = [
   ['Who sees my brand?', 'Developers who open Git Wrapped to replay their GitHub year, plus everyone who clicks the links they share. Most visits cluster in December and January.'],
   ['Do you track visitors or sell data?', 'No. There are no ad trackers or cookies for sponsors. Your link is a plain link, so add your own UTM tags if you want to measure clicks.'],
-  ['How long does a sponsorship run?', 'Month to month. Cancel any time, and your placement comes down at the end of the month.'],
-  ['What do you need from me?', 'Your name, a link and, for Partner and above, an SVG logo that reads on both black and white.'],
+  ['How many slots are there?', 'Eight, one per story slide, and never more. When all eight are taken, new requests go on a waiting list.'],
+  ['How long does a sponsorship run?', 'Month to month. Cancel any time, and your slot opens up at the end of the month.'],
+  ['What do you need from me?', 'Your name, a link, a short tagline and an SVG logo that reads on both black and white.'],
   ['Can I sponsor for a single launch?', 'Yes. Open a request and say which dates you want; a one-off week is fine.'],
 ];
 
@@ -51,6 +37,7 @@ function GitHubIcon() {
 
 export default function SponsorPage() {
   const wall = getWall();
+  const left = STORY_SPONSORS.filter((x) => !x).length;
   const stats = [
     [fmt(wall.count), 'developers have wrapped'],
     [fmt(wall.totals.contributions), 'contributions replayed'],
@@ -66,7 +53,7 @@ export default function SponsorPage() {
             Git Wrapped <small>{YEAR}</small>
           </a>
           <nav className="dx-links">
-            <a href="#placements">Placements</a><a href="#tiers">Tiers</a><a href="#faq">FAQ</a>
+            <a href="#slots">Slots</a><a href="#placements">What you get</a><a href="#faq">FAQ</a>
           </nav>
           <div className="dx-navr">
             <ThemeToggle />
@@ -76,12 +63,12 @@ export default function SponsorPage() {
 
         {/* Hero */}
         <section className="dx-wrap spn-hero">
-          <p className="spn-eye"><i />Sponsorship · {YEAR} season</p>
+          <p className="spn-eye"><i />Sponsorship · {YEAR} season · <b className="spn-left">{left} of 8 slots left</b></p>
           <h1>Be part of<br />every dev&apos;s <span>year.</span></h1>
           <p className="spn-lede">Git Wrapped turns a developer&apos;s GitHub year into a story they share. Sponsors sit right next to that moment, in front of an audience that builds things.</p>
           <div className="spn-ctas">
-            <a className="spn-btn" href={ask('Partner')} target="_blank" rel="noopener noreferrer">Become a sponsor →</a>
-            <a className="spn-ghost" href="#tiers">See the tiers</a>
+            <a className="spn-btn" href={ask('Slide slot')} target="_blank" rel="noopener noreferrer">Become a sponsor →</a>
+            <a className="spn-ghost" href="#slots">See the 8 slots</a>
           </div>
           <div className="spn-stats">
             {stats.map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}
@@ -91,13 +78,45 @@ export default function SponsorPage() {
       </div>
 
       <main className="spn-main">
+        {/* Slots */}
+        <section className="dx-wrap spn-sec" id="slots">
+          <div className="spn-head">
+            <p className="spn-eye"><i />Only 8 slots</p>
+            <h2>One sponsor<br />per slide.</h2>
+            <p className="spn-sub">Every story has 8 numbered slides. Each one carries a single sponsor card, and that&apos;s the whole inventory.</p>
+          </div>
+          <div className="spn-slots">
+            {SLIDES.map((name, i) => {
+              const sp = STORY_SPONSORS[i];
+              return sp ? (
+                <a key={name} className="spn-slot taken" href={sp.url} target="_blank" rel="noopener noreferrer sponsored">
+                  <small>{String(i + 1).padStart(2, '0')} · {name}</small>
+                  <b>{sp.name}</b>
+                  <span>Taken</span>
+                </a>
+              ) : (
+                <a key={name} className="spn-slot" href={ask(`Slide ${String(i + 1).padStart(2, '0')} (${name})`)} target="_blank" rel="noopener noreferrer">
+                  <small>{String(i + 1).padStart(2, '0')} · {name}</small>
+                  <b>Available</b>
+                  <span>Claim this slide →</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Placements */}
         <section className="dx-wrap spn-sec" id="placements">
           <div className="spn-head">
-            <p className="spn-eye"><i />Where you show up</p>
-            <h2>Three spots,<br />all above the fold.</h2>
+            <p className="spn-eye"><i />Every slot includes</p>
+            <h2>Your slide,<br />plus the whole site.</h2>
           </div>
-          <div className="spn-places">
+          <div className="spn-places four">
+            <article className="spn-place">
+              <div className="spn-mock slide"><span className="pre">Presented by</span><b>Your brand</b><i>↗</i></div>
+              <h3>Your story slide</h3>
+              <p>A card on one of the 8 story slides, seen by every developer who plays their Wrapped.</p>
+            </article>
             <article className="spn-place">
               <div className="spn-mock bar"><span className="tag">Sponsors</span><span>Made possible by <b>Your brand</b></span><span className="go">Sponsor →</span></div>
               <h3>Announcement bar</h3>
@@ -113,27 +132,6 @@ export default function SponsorPage() {
               <h3>Footer and README</h3>
               <p>A permanent spot in the footer and in the project README on GitHub.</p>
             </article>
-          </div>
-        </section>
-
-        {/* Tiers */}
-        <section className="dx-wrap spn-sec" id="tiers">
-          <div className="spn-head">
-            <p className="spn-eye"><i />Tiers</p>
-            <h2>Pick your size.</h2>
-            <p className="spn-sub">Monthly, cancel any time. Every tier keeps the project free and open source.</p>
-          </div>
-          <div className="spn-tiers">
-            {TIERS.map((t) => (
-              <article key={t.name} className={`spn-tier ${t.tone}`}>
-                {t.hot && <span className="spn-hot">Most picked</span>}
-                <h3>{t.name}</h3>
-                <p className="spn-price"><b>{t.price}</b><span>/ month</span></p>
-                <p className="spn-pitch">{t.pitch}</p>
-                <ul>{t.perks.map((p) => <li key={p}>{p}</li>)}</ul>
-                <a href={ask(t.name)} target="_blank" rel="noopener noreferrer">Choose {t.name} →</a>
-              </article>
-            ))}
           </div>
         </section>
 
@@ -167,7 +165,7 @@ export default function SponsorPage() {
               <h2>Let&apos;s wrap {YEAR}<br />together.</h2>
               <p>Open a sponsorship request on GitHub. You&apos;ll get a reply within two working days.</p>
             </div>
-            <a className="spn-btn dark" href={ask('Partner')} target="_blank" rel="noopener noreferrer"><GitHubIcon />Open a request</a>
+            <a className="spn-btn dark" href={ask('Slide slot')} target="_blank" rel="noopener noreferrer"><GitHubIcon />Open a request</a>
           </div>
         </section>
       </main>
