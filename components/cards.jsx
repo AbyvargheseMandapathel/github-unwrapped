@@ -8,6 +8,15 @@ export const ACCENTS = [
   { name: 'Cobalt', c: '#3B5BFF' },
   { name: 'Pink', c: '#FF5FAE' },
 ];
+// Heatmap colours, separate from the accent. GitHub green is the default (set in CSS).
+export const HEATS = [
+  { name: 'Green', swatch: '#40C463', vars: {} },
+  { name: 'Accent', swatch: 'conic-gradient(#C6F432, #FF5FAE, #3B5BFF, #8EE6A8, #C6F432)', vars: {
+    '--h1': 'color-mix(in srgb, var(--acc) 35%, var(--h0))', '--h2': 'color-mix(in srgb, var(--acc) 60%, var(--h0))',
+    '--h3': 'color-mix(in srgb, var(--acc) 82%, var(--h0))', '--h4': 'var(--acc)' } },
+  { name: 'Blue', swatch: '#3B82F6', vars: { '--h1': '#BFDBFE', '--h2': '#60A5FA', '--h3': '#2563EB', '--h4': '#1E3A8A' } },
+  { name: 'Mono', swatch: '#555', vars: { '--h1': '#C9C9C5', '--h2': '#8A8A86', '--h3': '#4E4E4A', '--h4': '#111' } },
+];
 export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal'];
 
 export const avatar = (s) => `${s.user.avatarUrl}${s.user.avatarUrl.includes('?') ? '&' : '?'}s=160`;

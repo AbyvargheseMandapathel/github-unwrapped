@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { fmt } from './util';
-import { ACCENTS, CARDS, STYLES, avatar } from './cards';
+import { ACCENTS, CARDS, HEATS, STYLES, avatar } from './cards';
 import { getStats } from './data';
 
 /* ---------- Compare (vs last year / vs a friend) ---------- */
@@ -52,6 +52,7 @@ function Compare({ a, b, mode, onClose }) {
 export default function ShareStudio({ s, onBack, onReplay, onClose }) {
   const [style, setStyle] = useState(0);
   const [accent, setAccent] = useState(ACCENTS[0].c);
+  const [heat, setHeat] = useState(0);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [compare, setCompare] = useState(null); // { mode, b }
@@ -120,7 +121,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
         <button className="st-x" onClick={onClose} aria-label="Close story">×</button>
       </div>
 
-      <div className="st-track" ref={track} onScroll={onScroll}>
+      <div className="st-track" ref={track} onScroll={onScroll} style={HEATS[heat].vars}>
         {STYLES.map((name, i) => {
           const Card = CARDS[name];
           return (
@@ -140,6 +141,12 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
         {ACCENTS.map((a) => (
           <button key={a.c} role="radio" aria-checked={accent === a.c} aria-label={a.name} title={a.name}
             className={accent === a.c ? 'on' : ''} style={{ background: a.c }} onClick={() => setAccent(a.c)} />
+        ))}
+      </div>
+      <div className="st-swatches heat" role="radiogroup" aria-label="Contribution grid colour">
+        {HEATS.map((h, i) => (
+          <button key={h.name} role="radio" aria-checked={heat === i} aria-label={h.name} title={h.name}
+            className={heat === i ? 'on' : ''} style={{ background: h.swatch }} onClick={() => setHeat(i)} />
         ))}
       </div>
 
