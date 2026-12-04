@@ -1,4 +1,4 @@
-import { approve, checkReviewLink, dollars, FEE_RATE, reject, reviewTarget } from '@/lib/slots';
+import { approve, checkReviewLink, reviewLink, dollars, FEE_RATE, reject, reviewTarget } from '@/lib/slots';
 import { esc } from '@/lib/mail';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,9 @@ export async function GET(req) {
   const refund = dollars(Math.round((t.amount || 0) * (1 - FEE_RATE)));
   const action = link.action === 'approve'
     ? `<p>Put <b>${esc(s.name)}</b> live on slide ${link.slot} (${esc(t.slide)})?</p><form method="post"><button class="ok">Approve and go live</button></form>`
-    : `<p>Reject <b>${esc(s.name)}</b>, refund <b>${refund}</b> + matching tax (10% fee kept) and reopen slide ${link.slot}?</p><form method="post"><button class="no">Reject and refund ${refund}</button></form>`;
+    : link.action === 'reject_full'
+      ? `<p>Reject <b>${esc(s.name)}</b>, refund the <b>full payment</b> (${dollars(t.amount || 0)} + tax, no fee kept) and reopen slide ${link.slot}?</p><form method="post"><button class="no">Reject and refund in full</button></form>`
+      : `<p>Reject <b>${esc(s.name)}</b>, refund <b>${refund}</b> + matching tax (10% fee kept) and reopen slide ${link.slot}?</p><form method="post"><button class="no">Reject and refund ${refund}</button></form>`;
   return page('Review sponsor', `<h1>Review sponsor</h1><p><a href="${esc(s.url)}">${esc(s.url)}</a> · paid ${dollars(t.amount || 0)} + tax</p>${action}`);
 }
 
@@ -32,12 +34,17 @@ export async function POST(req) {
   const link = checkReviewLink(q);
   if (!link) return page('Link expired', '<h1>Link expired or invalid</h1>', 403);
   try {
-    const r = link.action === 'approve' ? await approve(link.slot, link.pay) : await reject(link.slot, link.pay);
+    const r = link.action === 'approve' ? await approve(link.slot, link.pay)
+      : await reject(link.slot, link.pay, { full: link.action === 'reject_full' });
     const what = link.action === 'approve' ? 'is live' : 'was refunded and the slot is open again';
     return page('Done', `<h1>${r === 'already' ? 'Already handled' : 'Done'}</h1><p>Slide ${link.slot} ${what}. The sponsor has been emailed.</p><p><a href="/sponsor">Open the sponsor page</a></p>`);
   } catch (e) {
     if (!e.status) console.error('Review action failed', e);
     const msg = e.status ? e.message : 'Something went wrong. Check the server logs and the Dodo dashboard.';
-    return page('Error', `<h1>Couldn't finish that</h1><p>${esc(msg)}</p>`, e.status || 500);
+    // Payment method only allows full refunds: offer that as a second, signed choice.
+    const fullChoice = e.fullOnly
+      ? `<p>You can refund the whole payment instead (no fee kept), or keep the payment and refund by hand in the Dodo dashboard later.</p><form method="post" action="${esc(reviewLink(link.slot, link.pay, 'reject_full').replace(/^https?:\/\/[^/]+/, ''))}"><button class="no">Refund in full instead</button></form>`
+      : '';
+    return page('Error', `<h1>Couldn't finish that</h1><p>${esc(msg)}</p>${fullChoice}`, e.status || 500);
   }
 }
