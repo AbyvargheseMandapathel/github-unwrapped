@@ -10,7 +10,7 @@ export async function POST(req) {
   if (!ok) return new Response('Bad signature', { status: 401 });
 
   try {
-    await handleEvent(JSON.parse(raw));
+    await handleEvent(JSON.parse(raw), req.headers.get('webhook-id'));
     return new Response('ok');
   } catch (e) {
     console.error('Webhook failed', e);

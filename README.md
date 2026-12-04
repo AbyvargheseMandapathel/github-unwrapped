@@ -179,7 +179,7 @@ Stats for up to 20 users in one call: `/api/batch?usernames=torvalds,gaearon&yea
 
 ### Caching
 
-- Results are cached in memory and in `data/stats-cache.json`, so a restart does not refetch them. The current year stays fresh for 15 minutes; past years for 24 hours.
+- Results are cached in memory and in Redis (`REDIS_URL`), so restarts and other servers do not refetch them. The current year stays fresh for 15 minutes; past years for 24 hours.
 - When several requests ask for the same user at once, the server makes one GitHub call for all of them.
 - If GitHub is down or rate-limits the app, the server returns a copy up to 7 days old instead of an error.
 - A username that does not exist is remembered for 10 minutes.
@@ -261,8 +261,8 @@ REVIEW_SECRET=long-random-string  # signs the Approve / Reject links
 - When Dodo reports `payment.succeeded`, the slot shows as sold and goes **into review**. You get an email with **Approve** and **Reject & refund** buttons, and the sponsor gets a "reserved, under review" email.
 - **Approve** puts the card live on that slide. **Reject** refunds 90% through Dodo (a 10% processing fee is kept) and reopens the slot. With no decision, the sponsor goes live automatically after 48 hours.
 - A failed or cancelled payment frees the slot at once, and a refund made in the Dodo dashboard reopens it too (subscribe the webhook to `refund.succeeded` and `refund.failed` as well).
-- Every payment, approval, rejection and refund is recorded in `data/payments.json`.
-- Slot state lives in `data/slots.json`. That file does not survive redeploys on serverless hosts such as Vercel, so move it to a database before taking real payments there.
+- Every payment, approval, rejection and refund is appended to the Redis list `payments:<season>` (read it with `redis-cli LRANGE payments:2026 0 -1`).
+- Slot state lives in the Redis key `slots:<season>`. Changes take a Redis lock, so two buyers can never get the same slide, even with several servers.
 
 | Endpoint | What it does |
 |---|---|
@@ -281,7 +281,7 @@ Set these in `.env.local`, in `.env` or in the environment:
 
 Results are kept in memory for **10 minutes**, and the cache holds up to 500 entries. To change this, edit `CACHE_MS` in `lib/server.js`.
 
-The developer wall is saved to `data/wrapped.json`, which is ignored by git.
+The developer wall is stored in Redis (`wall:*` keys).
 
 ---
 
@@ -329,7 +329,7 @@ The developer wall is saved to `data/wrapped.json`, which is ignored by git.
 2. Add the `GITHUB_TOKEN` environment variable.
 3. Deploy.
 
-> On Vercel and other serverless hosts the filesystem is temporary, so the developer wall resets now and then. For a permanent wall, run on a server with a disk or move the storage in `lib/server.js` to a database such as Vercel KV or Upstash Redis.
+> All state lives in Redis (`lib/kv.js`). Set `REDIS_URL`; without it the app keeps data in memory only, which is fine for local dev but is lost on restart. Turn on Redis persistence (`appendonly yes`) on the VPS so payments and slots survive a reboot.
 
 **Render, Railway or Fly.io**
 - Build command: `npm install && npm run build`
@@ -367,3 +367,26 @@ This project was inspired by [gabriel-pineda/git-wrapped-api](https://github.com
 ## License
 
 MIT
+
+### Redis on the VPS (persistence and backups)
+
+Redis holds the sponsor slots and the payments ledger, so it must survive reboots and be backed up.
+
+1. **Persistence:** use [deploy/redis.conf](deploy/redis.conf) (append-only file synced every second, snapshots, local-only, password, no eviction). Restart Redis, then check with `redis-cli CONFIG GET appendonly`.
+2. **Backups:** install [deploy/redis-backup.sh](deploy/redis-backup.sh) and run it daily from cron (instructions at the top of the file). It keeps 14 days of snapshots plus readable copies of `slots` and `payments`, and can rsync them to another machine with `REMOTE=`.
+3. **Second record:** every payment, approval and refund also exists in the Dodo dashboard and in the admin emails, so the money history can be rebuilt even without Redis.
+
+To restore: stop Redis, put the backup `dump.rdb` in the Redis `dir` (and move the `appendonlydir` aside), start Redis.
+
+### Deploy on a VPS with Docker
+
+Everything runs from [deploy/docker-compose.yml](deploy/docker-compose.yml): Caddy (automatic HTTPS) → 2 app replicas → Postgres (sponsor slots, payments ledger, webhook events) + Redis (stats cache, wall).
+
+1. Point your domain at the VPS. Open only ports 22, 80 and 443 in the firewall.
+2. `git clone` the repo, `cp .env.example .env`, and fill in `DOMAIN`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `GITHUB_TOKEN`, the Dodo, Resend and `ADMIN_EMAIL` values.
+3. `docker compose -f deploy/docker-compose.yml up -d --build`
+4. Nightly backups: add the cron line from the top of [deploy/backup.sh](deploy/backup.sh). Set `REMOTE=` so copies leave the VPS.
+
+Update: `git pull && docker compose -f deploy/docker-compose.yml up -d --build`.
+Database tables are created automatically on first use. Inspect money records with
+`docker compose -f deploy/docker-compose.yml exec postgres psql -U wrapped -c "select * from payment_ledger order by at desc"`.

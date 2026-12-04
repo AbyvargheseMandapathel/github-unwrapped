@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { cachedStats, parseQuery } from '@/lib/server';
+import { rateLimit } from '@/lib/guard';
 import { GREEN, Grid, Mark, OG_SIZE } from '@/lib/og';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +9,8 @@ const fmt = (n) => n.toLocaleString('en-US');
 
 // GET /api/og?username=octocat&year=2026: the share image for one person's Wrapped link.
 export async function GET(req) {
+  const limited = await rateLimit(req, 'og', 60, 60);
+  if (limited) return limited;
   let s = null;
   try {
     const { username, year } = parseQuery(req.url);

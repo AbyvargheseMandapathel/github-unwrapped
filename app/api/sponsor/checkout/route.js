@@ -1,3 +1,4 @@
+import { clientIp, ipHash, rateLimit, siteUrl } from '@/lib/guard';
 import { SlotError, startCheckout } from '@/lib/slots';
 
 export const dynamic = 'force-dynamic';
@@ -6,6 +7,8 @@ const clean = (v, max) => String(v ?? '').trim().slice(0, max);
 
 // POST /api/sponsor/checkout  { name, url, tagline, logo, email, contact }  ->  { url }
 export async function POST(req) {
+  const limited = await rateLimit(req, 'checkout', 5, 600);
+  if (limited) return limited;
   try {
     const b = await req.json().catch(() => ({}));
     const name = clean(b.name, 40), url = clean(b.url, 200), tagline = clean(b.tagline, 60), email = clean(b.email, 120), logo = clean(b.logo, 300), contact = clean(b.contact, 120);
@@ -17,8 +20,7 @@ export async function POST(req) {
     if (!tagline) throw new SlotError('Add a short tagline');
     if (!/^https:\/\/[^\s]+$/i.test(logo)) throw new SlotError('The logo link must start with https://');
 
-    const origin = process.env.SITE_URL || new URL(req.url).origin;
-    const out = await startCheckout({ sponsor: { name, url, tagline, logo }, email, contact, origin });
+    const out = await startCheckout({ sponsor: { name, url, tagline, logo }, email, contact, origin: siteUrl(), buyer: ipHash(clientIp(req)) });
     return Response.json(out);
   } catch (e) {
     const status = e instanceof SlotError ? e.status : 500;

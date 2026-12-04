@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/guard';
 import { cacheHeaders, cachedStats, clearPending, errorResponse, markPending, parseQuery, recordUnwrap } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
@@ -5,6 +6,8 @@ export const dynamic = 'force-dynamic';
 export async function GET(req) {
   let login, year;
   try {
+    const limited = await rateLimit(req, 'stats', 30, 60);
+    if (limited) return limited;
     const { username, year: y } = parseQuery(req.url);
     year = y;
     login = username;
@@ -12,7 +15,7 @@ export async function GET(req) {
     const featured = new URL(req.url).searchParams.has('featured');
     if (!featured) markPending(username);
     const stats = await cachedStats(username, year);
-    if (!featured) recordUnwrap(stats);
+    if (!featured) await recordUnwrap(stats);
     return Response.json(stats, { headers: cacheHeaders(year) });
   } catch (err) {
     return errorResponse(err);

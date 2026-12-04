@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Count, Grow, fmt } from './util';
 import ShareStudio from './ShareStudio';
 import { useStorySponsors } from './data';
@@ -257,7 +258,8 @@ export default function Story({ stats, onClose }) {
   const [pal, body] = all[cur] || ['ink', null];
   const p = PALETTES[pal];
 
-  return (
+  // Portal to <body> so no card or section further down the page can paint over the story.
+  return createPortal(
     <section id="story" className="on" role="dialog" aria-modal="true" aria-label="Your year in review">
       <div className={`frame ${cur < last ? p.cls : 'p-ink'} ${paused ? 'paused' : ''}`}>
         {cur < last && <>
@@ -286,6 +288,7 @@ export default function Story({ stats, onClose }) {
           <ShareStudio s={stats} onBack={() => go(cur - 1)} onReplay={() => go(0)} onClose={onClose} />
         )}
       </div>
-    </section>
+    </section>,
+    document.body,
   );
 }

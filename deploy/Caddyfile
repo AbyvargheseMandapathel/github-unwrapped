@@ -1,0 +1,19 @@
+# HTTPS is automatic. Caddy load-balances across the app replicas.
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Scripts and data only from this site. Images may come from any https host (GitHub avatars, sponsor logos).
+		# 'unsafe-inline' is needed for Next.js's inline bootstrap and the theme script.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+		-Server
+	}
+	reverse_proxy app:3000 {
+		lb_policy round_robin
+		health_uri /api/health
+	}
+}

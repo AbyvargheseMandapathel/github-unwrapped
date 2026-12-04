@@ -33,7 +33,7 @@ export default async function SponsorPage({ searchParams }) {
   const paid = Number((await searchParams)?.paid) || null;
   const inv = await publicSlots();
   const price = dollars(inv.nextPrice);
-  const wall = getWall();
+  const wall = await getWall();
   const left = inv.left;
   const next = inv.slots.find((x) => x.status === 'open')?.n;
   const stats = [

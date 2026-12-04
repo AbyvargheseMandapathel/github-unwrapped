@@ -1,4 +1,5 @@
 import { cachedStatsMany, errorResponse, parseYear, validLogin } from '@/lib/server';
+import { rateLimit } from '@/lib/guard';
 import { StatsError } from '@/lib/stats';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +11,8 @@ const MAX = 20;
 // Lookups here never appear on the live wall.
 export async function GET(req) {
   try {
+    const limited = await rateLimit(req, 'batch', 10, 60);
+    if (limited) return limited;
     const q = new URL(req.url).searchParams;
     const year = parseYear(q.get('year'));
     const names = [...new Set((q.get('usernames') || '').split(',').map((u) => u.trim().replace(/^@/, '')).filter(Boolean))];

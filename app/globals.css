@@ -827,7 +827,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 @keyframes wobble { 50% { transform: rotate(-4deg) translateY(-3px); } }
 @keyframes nudge { 50% { transform: translateX(5px); } }
 
-#story { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgba(5,5,5,.88); backdrop-filter: blur(14px); }
+#story { position: fixed; inset: 0; z-index: 1000; display: none; place-items: center; background: rgba(5,5,5,.88); backdrop-filter: blur(14px); }
 [data-theme="light"] #story { background: rgba(240,239,233,.9); }
 #story.on { display: grid; }
 .frame { --hero: var(--font-hero), system-ui, sans-serif; --lime: #39D353;
