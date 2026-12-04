@@ -20,14 +20,16 @@ const fmt = (n) => n.toLocaleString('en-US');
 
 const FAQ = [
   ['Who sees my brand?', 'Developers who open Git Wrapped to replay their GitHub year, plus everyone who clicks the links they share. Most visits cluster in December and January.'],
-  ['Do you track visitors or sell data?', 'No. There are no ad trackers or cookies for sponsors. Your link is a plain link, so add your own UTM tags if you want to measure clicks.'],
+  ['Do you track visitors or sell data?', 'We never sell data and there are no ad trackers. We count visits with self-hosted, cookieless analytics (Umami). Your sponsor link is a plain link, so add your own UTM tags if you want to measure clicks.'],
   ['How many slots are there?', 'Eight, one per story slide, and never more. When all eight are sold, the season is sold out.'],
   ['How long does a sponsorship run?', 'One payment covers the whole season (the calendar year). Slots open again for the next season.'],
-  ['Why does the price go up?', 'There are only 8 slots. The first costs $99 and each one after it costs $100 more, so early sponsors pay the least.'],
+  ['Why does the price go up?', 'There are only 8 slots. The first costs $99 and each one after it costs $100 more, so early sponsors pay the least. All prices exclude tax.'],
+  ['Is tax included?', 'No. Prices are shown excluding tax. Dodo Payments, our payment provider and merchant of record, adds any VAT, GST or sales tax for your country at checkout, so you see the exact total before you pay.'],
+  ['Do I get an invoice?', 'Yes. Dodo Payments emails a receipt and tax invoice to the email you enter at checkout. Need your company’s VAT or GST number on it? DM @abyvarghese2000 on X before you pay.'],
   ['What do you need from me?', 'Your brand name, website, a one-line tagline, a square logo link, an email for the receipt and a way to reach you. You fill them in before you pay.'],
   ['Do you review sponsors?', 'Yes. Every sponsor is reviewed within 48 hours of payment, and we favour developer tools. If a sponsor isn\'t a fit, we refund the payment minus a 10% processing fee. If we haven\'t replied within 48 hours, your card goes live automatically.'],
   ['Can I ask before paying, or verify my brand?', 'Yes. DM @abyvarghese2000 on X (x.com/abyvarghese2000) before you pay, or any time you need help with your slot.'],
-  ['Can I sponsor for a single launch?', 'Yes. Open a request and say which dates you want; a one-off week is fine.'],
+  ['Can I change my tagline or logo later?', 'Yes. DM @abyvarghese2000 on X with the new tagline or logo link and we update your card, usually the same day.'],
 ];
 
 export default async function SponsorPage({ searchParams }) {
@@ -66,14 +68,14 @@ export default async function SponsorPage({ searchParams }) {
 
         {/* Hero */}
         <section className="dx-wrap spn-hero">
-          <p className="spn-eye"><i />Sponsorship · {YEAR} season · <b className="spn-left">{left ? `${left} of 8 slots left · ${price} now` : 'Sold out'}</b></p>
+          <p className="spn-eye"><i />Sponsorship · {YEAR} season · <b className="spn-left">{left ? `${left} of 8 slots left · ${price} + tax now` : 'Sold out'}</b></p>
           {paid && <CleanUrl />}
           {failed && <p className="spn-paid spn-failed">The payment didn&apos;t go through ({status.replace(/[^a-z_]/gi, '')}), so nothing was charged and slide {String(paid).padStart(2, '0')} is free again. You can try again below.</p>}
           {paid && !failed && <p className="spn-paid">Payment received for slide {String(paid).padStart(2, '0')}. Thank you! Your slot is reserved. We review every sponsor and you'll get an email within 48 hours.</p>}
           <h1>Be part of<br />every dev&apos;s <span>year.</span></h1>
           <p className="spn-lede">Git Wrapped turns a developer&apos;s GitHub year into a story they share. Sponsors sit right next to that moment, in front of an audience that builds things.</p>
           <div className="spn-ctas">
-            <a className="spn-btn" href="#slots">{left ? `Claim a slide · ${price}` : 'Sold out'}</a>
+            <a className="spn-btn" href="#slots">{left ? `Claim a slide · ${price} + tax` : 'Sold out'}</a>
             <a className="spn-ghost" href="#slots">See the 8 slots</a>
           </div>
           <div className="spn-stats">
@@ -91,7 +93,7 @@ export default async function SponsorPage({ searchParams }) {
             <h2>One sponsor<br />per slide.</h2>
             <p className="spn-sub">Every story has 8 numbered slides. Each one carries a single sponsor card, and that&apos;s the whole inventory.</p>
           </div>
-          <p className="spn-ladder">First come, first served: slides are sold in order, so you get the next open slide. Starts at $99. Every slot taken raises the next one by $100, so the last slot costs {dollars(9900 + 10000 * 7)}.</p>
+          <p className="spn-ladder">First come, first served: slides are sold in order, so you get the next open slide. Starts at $99. Every slot taken raises the next one by $100, so the last slot costs {dollars(9900 + 10000 * 7)}. All prices exclude tax, which is added at checkout for your country.</p>
           <div className="spn-slots">
             {/* first come, first served: only the lowest open slide can be bought */}
             {inv.slots.map((x) => (
@@ -191,7 +193,7 @@ export default async function SponsorPage({ searchParams }) {
               <h2>Let&apos;s wrap {YEAR}<br />together.</h2>
               <p>Pick a free slide, pay once, and your card goes live for the whole season.</p>
             </div>
-            <a className="spn-btn dark" href="#slots">{left ? `Claim a slide · ${price}` : 'See the slots'}</a>
+            <a className="spn-btn dark" href="#slots">{left ? `Claim a slide · ${price} + tax` : 'See the slots'}</a>
           </div>
         </section>
       </main>

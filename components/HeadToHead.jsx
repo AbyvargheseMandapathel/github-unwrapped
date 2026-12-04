@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fmt } from './util';
 import { getStats } from './data';
 
@@ -30,6 +31,7 @@ export default function HeadToHead() {
   const [res, setRes] = useState(null);
 
   const [copied, setCopied] = useState(false);
+  const [sheet, setSheet] = useState(false);
 
   // A shared link (/?vs=alice,bob#compare) replays that match on arrival.
   useEffect(() => {
@@ -68,17 +70,31 @@ export default function HeadToHead() {
   const shareUrl = () => `${location.origin}/?vs=${res.a.user.login},${res.b.user.login}#compare`;
   const shareText = () => `${verdict === "It's a draw." ? `@${res.a.user.login} vs @${res.b.user.login}: it's a draw!` : verdict} on GitHub in ${YEAR}. Who wins your matchup?`;
 
-  async function share() {
-    const data = { title: `@${res.a.user.login} vs @${res.b.user.login} · Git Wrapped`, text: shareText(), url: shareUrl() };
-    if (navigator.share) {
-      try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    copy();
-  }
+  const cardUrl = () => `/api/vs?a=${res.a.user.login}&b=${res.b.user.login}&year=${YEAR}`;
   async function copy() {
     try { await navigator.clipboard.writeText(shareUrl()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }
   }
-  const tweet = () => `https://x.com/intent/post?text=${encodeURIComponent(shareText())}&url=${encodeURIComponent(shareUrl())}`;
+  const enc = encodeURIComponent;
+  const links = () => [
+    ['X', `https://x.com/intent/post?text=${enc(shareText())}&url=${enc(shareUrl())}`],
+    ['WhatsApp', `https://wa.me/?text=${enc(`${shareText()} ${shareUrl()}`)}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(shareUrl())}`],
+    ['Telegram', `https://t.me/share/url?url=${enc(shareUrl())}&text=${enc(shareText())}`],
+  ];
+  async function download() {
+    const blob = await fetch(cardUrl()).then((r) => r.blob());
+    const a2 = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${res.a.user.login}-vs-${res.b.user.login}-${YEAR}.png` });
+    a2.click(); setTimeout(() => URL.revokeObjectURL(a2.href), 1000);
+  }
+  // Phones: share the card image itself (Instagram, WhatsApp status...) where the browser allows files.
+  async function shareImage() {
+    try {
+      const blob = await fetch(cardUrl()).then((r) => r.blob());
+      const file = new File([blob], `${res.a.user.login}-vs-${res.b.user.login}.png`, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: `${shareText()} ${shareUrl()}` });
+      else download();
+    } catch { /* cancelled */ }
+  }
 
   const face = (login) => (
     // eslint-disable-next-line @next/next/no-img-element
@@ -123,19 +139,36 @@ export default function HeadToHead() {
               })}
             </ul>
             <div className="h2h-share">
-              <button type="button" className="h2h-sbtn main" onClick={share}>
+              <button type="button" className="h2h-sbtn main" onClick={() => setSheet(true)}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 Share result
               </button>
-              <a className="h2h-sbtn" href={tweet()} target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-7.5 8.6L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8-9.2L1 2h7l4.8 6.3L18.9 2Zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20Z" /></svg>
-                Post
-              </a>
-              <button type="button" className="h2h-sbtn" onClick={copy}>{copied ? 'Link copied ✓' : 'Copy link'}</button>
             </div>
           </div>
         )}
       </div>
+      {sheet && res && createPortal(
+        <div className="vs-sheet" onClick={() => setSheet(false)}>
+          <div className="vs-box" role="dialog" aria-modal="true" aria-label="Share result" onClick={(e) => e.stopPropagation()}>
+            <div className="vs-head">
+              <b>Share the result</b>
+              <button type="button" className="vs-x" onClick={() => setSheet(false)} aria-label="Close" autoFocus>×</button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="vs-card" src={cardUrl()} alt={`@${res.a.user.login} vs @${res.b.user.login}: ${verdict}`} width={1200} height={630} />
+            <div className="vs-acts">
+              <button type="button" className="vs-btn main" onClick={shareImage}>Share image</button>
+              <button type="button" className="vs-btn" onClick={download}>Download PNG</button>
+              <button type="button" className="vs-btn" onClick={copy}>{copied ? 'Link copied ✓' : 'Copy link'}</button>
+            </div>
+            <p className="vs-label">Post the link</p>
+            <div className="vs-links">
+              {links().map(([name, href]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer">{name}</a>)}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </section>
   );
 }

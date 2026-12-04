@@ -34,14 +34,14 @@ export default function SlotCheckout({ n, slide, price }) {
 
   return (
     <>
-      <button type="button" className="spn-claim" onClick={() => setOpen(true)}><span>Buy now</span><b>{price} →</b></button>
+      <button type="button" className="spn-claim" onClick={() => setOpen(true)}><span>Buy now</span><b>{price} <small>+ tax</small> →</b></button>
       {open && createPortal(
         <div className="spn-modal" onClick={() => !busy && setOpen(false)}>
           <form className="spn-form" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="spn-fx" onClick={() => setOpen(false)} aria-label="Close" disabled={busy}>×</button>
             <p className="spn-eye"><i />Slide {String(n).padStart(2, '0')} · {slide}</p>
             <h3>Claim the next slide</h3>
-            <p className="spn-fprice"><b>{price}</b> one-time · whole season</p>
+            <p className="spn-fprice"><b>{price}</b> + tax · one-time · whole season</p>
             <label>Brand name<input required maxLength={40} value={f.name} onChange={set('name')} placeholder="Acme" /></label>
             <label>Website<input required type="url" value={f.url} onChange={set('url')} /></label>
             <label>Tagline<input required maxLength={60} value={f.tagline} onChange={set('tagline')} placeholder="Deploys in seconds" /></label>
@@ -54,8 +54,8 @@ export default function SlotCheckout({ n, slide, price }) {
               <label className="spn-agree"><input type="checkbox" required checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} /> I confirm this is a developer tool and agree to the review and 10% fee refund policy.</label>
             </div>
             <p className="spn-ferr" role="status">{err}</p>
-            <button type="submit" className="spn-btn" disabled={busy}>{busy ? 'Opening checkout…' : `Pay ${price}`}</button>
-            <p className="spn-fnote">Secure checkout by Dodo Payments. First come, first served: you get the next open slide, held for 15 minutes while you pay.</p>
+            <button type="submit" className="spn-btn" disabled={busy}>{busy ? 'Opening checkout…' : `Pay ${price} + tax`}</button>
+            <p className="spn-fnote">Secure checkout by Dodo Payments. Prices exclude tax; any VAT, GST or sales tax for your country is added at checkout, and you get a tax invoice by email. First come, first served: you get the next open slide, held for 15 minutes while you pay.</p>
           </form>
         </div>,
         document.body,
