@@ -1,7 +1,48 @@
 'use client';
-import { cloneElement, useEffect, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useState } from 'react';
 import { fmt } from './util';
-import { useWall } from './data';
+import { getStats, useWall } from './data';
+import { CARDS } from './cards';
+import Fit from './Fit';
+
+const YEAR = new Date().getFullYear();
+
+/** Pop-up with one person's summary card, opened from a wall tile. */
+function CardModal({ u, onClose }) {
+  const [state, setState] = useState({ s: null, err: '' });
+  const year = u.year || YEAR;
+  useEffect(() => {
+    let alive = true;
+    // featured: looking at someone else's card does not put them back on the wall
+    getStats(u.login, year, { featured: true })
+      .then((s) => alive && setState({ s, err: '' }))
+      .catch((e) => alive && setState({ s: null, err: e.message }));
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { alive = false; document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [u.login, year, onClose]);
+
+  const watch = () => {
+    onClose();
+    window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login: u.login, year, featured: true } }));
+  };
+  const Card = CARDS.Collage;
+  return (
+    <div className="wc" role="dialog" aria-modal="true" aria-label={`@${u.login}'s ${year} card`} onClick={onClose}>
+      <div className="wc-box" onClick={(e) => e.stopPropagation()}>
+        <button className="wc-x" onClick={onClose} aria-label="Close" autoFocus>×</button>
+        {state.s
+          ? <Fit width={1} className="wc-fit"><div className="wc-card"><Card s={state.s} /></div></Fit>
+          : <div className="wc-fit">{state.err ? <p className="wc-err">{state.err}</p> : <div className="fp-skel wc-skel" />}</div>}
+        <div className="wc-acts">
+          <button onClick={watch} disabled={!state.s}>▶ Watch story</button>
+          <a href={`https://github.com/${u.login}`} target="_blank" rel="noopener noreferrer">GitHub profile ↗</a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const FRAMES = ['#C4B5FD', '#F2E8DA', '#9CC9F5', '#C6F432', '#2A2A2A', '#FF9ECF'];
 const TILTS = [-6, 4, -3, 5, -5, 3, -4, 6];
@@ -17,10 +58,11 @@ function ago(ts) {
 }
 const img = (u, size) => `${u.avatarUrl}${u.avatarUrl.includes('?') ? '&' : '?'}s=${size}`;
 
-function Tile({ u, i }) {
+function Tile({ u, i, onOpen }) {
   const fresh = u.at && Date.now() - u.at < JUST_NOW;
   return (
-    <a className="lw-tile" href={`https://github.com/${u.login}`} target="_blank" rel="noopener noreferrer"
+    <a className="lw-tile" href={`/?u=${u.login}&y=${u.year || YEAR}`}
+      onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onOpen(u); }}
       style={{ '--tilt': `${TILTS[i % TILTS.length]}deg`, '--frame': FRAMES[i % FRAMES.length] }} title={`@${u.login}`}>
       <span className="lw-img">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,6 +86,8 @@ function Placeholder({ i }) {
 
 export default function Wall() {
   const data = useWall();
+  const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
 
   const count = data?.count ?? 0;
   const latest = data?.latest ?? [];
@@ -59,7 +103,7 @@ export default function Wall() {
       : <>Waiting for the first developer</>;
 
   const tiles = [
-    ...people.map((u, i) => <Tile key={`${u.login}-${u.pending ? 'p' : 'd'}`} u={u} i={i} />),
+    ...people.map((u, i) => <Tile key={`${u.login}-${u.pending ? 'p' : 'd'}`} u={u} i={i} onOpen={setOpen} />),
     ...Array.from({ length: placeholders }, (_, i) => <Placeholder key={`ph${i}`} i={people.length + i} />),
   ];
 
@@ -74,7 +118,7 @@ export default function Wall() {
             <svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20c30-8 70-12 110-8 20 2 10 8-12 10 30-2 60-6 94-10" /></svg>
           </span></h2>
         </div>
-        <p className="lw-desc">A real-time wall of developers looking back on their year in code. Click anyone to visit their GitHub.</p>
+        <p className="lw-desc">A real-time wall of developers looking back on their year in code. Click anyone to see their card.</p>
         <span className="lw-pill"><i />{pill}</span>
       </div>
 
@@ -107,6 +151,7 @@ export default function Wall() {
           </div>
         </div>
       )}
+      {open && <CardModal u={open} onClose={close} />}
     </section>
   );
 }

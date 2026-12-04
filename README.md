@@ -7,7 +7,7 @@
 - 👥 **Developer wall.** A live count of everyone who has unwrapped, with their avatars.
 - 🎬 **Story UI.** 11 animated full-screen slides that you tap or swipe through, like Instagram stories.
 - 📊 **Detailed stats.** Streaks, your busiest day, your strongest weekday, monthly trends, top languages and top repositories.
-- 🧬 **Developer archetype.** Find out if you're *The Machine*, *The Gatekeeper*, *The Weekend Warrior* or another type.
+- 🧬 **Developer archetype.** Find out if you're *The On-Call Hero*, *The Staff Engineer*, *The Side-Project Founder* or another dev-team classic.
 - 🖼️ **Share card.** A 1200×630 SVG you can download, embed in a README or use as an og:image.
 
 ---
@@ -154,7 +154,7 @@ curl "http://localhost:3000/api/stats?username=octocat&year=2026"
   "topRepos": [{ "name": "octocat/hello", "url": "…", "stars": 320, "commits": 410, "language": "TypeScript" }, "…"],
   "newRepos": 6,
   "totalStars": 4821,
-  "archetype": { "name": "The Machine", "blurb": "Consistency is your superpower." }
+  "archetype": { "name": "The On-Call Hero", "blurb": "Never offline. Pager in one hand, commit in the other." }
 }
 ```
 </details>
@@ -219,14 +219,14 @@ The first rule that matches decides your archetype:
 | Archetype | When it's assigned |
 |---|---|
 | 👀 **The Lurker** | No contributions that year |
-| 🛡️ **The Gatekeeper** | More than 20 reviews, and reviews exceed 50% of commits |
-| 🤝 **The Collaborator** | More than 15 PRs, and PRs exceed 30% of commits |
-| 🐛 **The Bug Hunter** | More than 15 issues, and more issues than PRs |
-| 🤖 **The Machine** | A longest streak of 30 days or more |
-| 🏖️ **The Weekend Warrior** | More than 35% of contributions on weekends |
-| 🏛️ **The Architect** | 10 or more new repositories that year |
-| 🏃 **The Sprinter** | 40 or more contributions in a single day |
-| 🛠️ **The Craftsperson** | Everyone else |
+| ☕ **The Staff Engineer** | More than 20 reviews, and reviews exceed 50% of commits |
+| 🚀 **The 10x Teammate** | More than 15 PRs, and PRs exceed 30% of commits |
+| 🐛 **The Bug Bounty Hunter** | More than 15 issues, and more issues than PRs |
+| 📟 **The On-Call Hero** | A longest streak of 30 days or more |
+| 🌙 **The Side-Project Founder** | More than 35% of contributions on weekends |
+| 💡 **The Idea Guy** | 10 or more new repositories that year |
+| 🍕 **The Hackathon Legend** | 40 or more contributions in a single day |
+| 🧙 **The Senior Dev** | Everyone else |
 
 To change the rules, edit `archetype()` in [`lib/stats.js`](lib/stats.js).
 

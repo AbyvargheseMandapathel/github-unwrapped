@@ -1,5 +1,7 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Fit from './Fit';
 import { toPng } from 'html-to-image';
 import { fmt } from './util';
 import { ACCENTS, CARDS, HEATS, STYLES, avatar } from './cards';
@@ -47,12 +49,73 @@ function Compare({ a, b, mode, onClose }) {
   );
 }
 
+/* ---------- Share sheet ---------- */
+
+const enc = encodeURIComponent;
+function ShareSheet({ s, url, onClose, onMore, flash }) {
+  const [origin, setOrigin] = useState('');
+  useEffect(() => setOrigin(location.origin), []);
+  const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}.`;
+  const links = [
+    ['X', `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`],
+    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`],
+    ['WhatsApp', `https://wa.me/?text=${enc(`${text} ${url}`)}`],
+    ['Reddit', `https://www.reddit.com/submit?url=${enc(url)}&title=${enc(text)}`],
+    ['Threads', `https://www.threads.net/intent/post?text=${enc(`${text} ${url}`)}`],
+  ];
+  const card = `${origin}/api/card.svg?username=${s.user.login}&year=${s.year}`;
+  const md = `[![My ${s.year} GitHub Wrapped](${card})](${url})`;
+  const copy = async (v, msg) => {
+    try { await navigator.clipboard.writeText(v); flash(msg); } catch { flash('Could not copy. Select the text instead.'); }
+  };
+  useEffect(() => {
+    const k = (e) => e.key === 'Escape' && (e.stopPropagation(), onClose());
+    document.addEventListener('keydown', k, true);
+    return () => document.removeEventListener('keydown', k, true);
+  }, [onClose]);
+  const canNative = typeof navigator !== 'undefined' && !!navigator.share;
+
+  return (
+    <div className="sh" onClick={onClose}>
+      <div className="sh-box" role="dialog" aria-modal="true" aria-label="Share" onClick={(e) => e.stopPropagation()}>
+        <div className="sh-head">
+          <h3>Share</h3>
+          <button className="sh-x" onClick={onClose} aria-label="Close" autoFocus>×</button>
+        </div>
+        <p className="sh-label">Post your link</p>
+        <div className="sh-grid">
+          {links.map(([name, href]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer">{name}</a>)}
+        </div>
+        <div className="sh-row">
+          <button className="sh-main" onClick={() => copy(url, 'Link copied')}>Copy link</button>
+          {canNative && <button className="sh-more" onClick={onMore} aria-label="More sharing options">More…</button>}
+        </div>
+        <p className="sh-hint">The link opens your Wrapped story.</p>
+
+        <hr />
+        <p className="sh-label">Embed on GitHub</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {origin && <img className="sh-card" src={card} alt={`${s.year} card preview`} />}
+        <div className="sh-code">
+          <code>{md}</code>
+          <button onClick={() => copy(md, 'Markdown copied')}>Copy</button>
+        </div>
+        <p className="sh-hint">Paste it into your profile README. The picture stays up to date.</p>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- Studio ---------- */
 
 export default function ShareStudio({ s, onBack, onReplay, onClose }) {
   const [style, setStyle] = useState(0);
   const [accent, setAccent] = useState(ACCENTS[0].c);
   const [heat, setHeat] = useState(0);
+  const [sheet, setSheet] = useState(false);
+  const [portal, setPortal] = useState(null);
+  useEffect(() => setPortal(document.getElementById('story')), []);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [compare, setCompare] = useState(null); // { mode, b }
@@ -63,9 +126,13 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
 
   const onScroll = () => {
     const el = track.current;
-    setStyle(Math.round(el.scrollLeft / el.clientWidth));
+    const w = el.firstElementChild?.offsetWidth || el.clientWidth;
+    setStyle(Math.max(0, Math.min(STYLES.length - 1, Math.round(el.scrollLeft / w))));
   };
-  const goStyle = (i) => track.current.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
+  const goStyle = (i) => {
+    const el = track.current.children[i];
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  };
 
   const flash = (t) => { setNote(t); setTimeout(() => setNote(''), 2500); };
   const shareUrl = () => `${location.origin}/?u=${s.user.login}&y=${s.year}`;
@@ -87,17 +154,17 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
     finally { setBusy(false); }
   }
 
-  async function share() {
+  // Native share with the card image; used by the sheet's "More" button on phones.
+  async function nativeShare() {
     setBusy(true);
     try {
       const blob = await (await fetch(await render())).blob();
       const file = new File([blob], fileName, { type: 'image/png' });
       const text = `My ${s.year} in code`;
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text, url: shareUrl() });
-      else if (navigator.share) await navigator.share({ text, url: shareUrl() });
-      else { await navigator.clipboard.writeText(shareUrl()); flash('Link copied'); }
+      else await navigator.share({ text, url: shareUrl() });
     } catch (e) {
-      if (e?.name !== 'AbortError') { await navigator.clipboard.writeText(shareUrl()).catch(() => {}); flash('Link copied'); }
+      if (e?.name !== 'AbortError') flash('Could not open sharing. Copy the link instead.');
     } finally { setBusy(false); }
   }
 
@@ -125,19 +192,21 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
         {STYLES.map((name, i) => {
           const Card = CARDS[name];
           return (
-            <div className="st-slide" key={name}>
-              <div className="st-card" ref={(el) => { cardRefs.current[i] = el; }}><Card s={s} /></div>
+            <div className={`st-slide ${i === style ? 'on' : ''}`} key={name} onClick={() => i !== style && goStyle(i)}>
+              <Fit><div className="st-card" ref={(el) => { cardRefs.current[i] = el; }}><Card s={s} /></div></Fit>
             </div>
           );
         })}
       </div>
 
-      <div className="st-dots" role="tablist" aria-label="Card style">
+      <div className="st-pick">
+  <div className="st-dots" role="tablist" aria-label="Card style">
         {STYLES.map((n, i) => <button key={n} role="tab" aria-selected={i === style} aria-label={n} className={i === style ? 'on' : ''} onClick={() => goStyle(i)} />)}
       </div>
-      <p className="st-name">{STYLES[style]}</p>
-
-      <div className="st-swatches" role="radiogroup" aria-label="Accent colour">
+        <span className="st-name">{STYLES[style]}</span>
+      </div>
+      <div className="st-colors">
+        <div className="st-swatches" role="radiogroup" aria-label="Accent colour">
         {ACCENTS.map((a) => (
           <button key={a.c} role="radio" aria-checked={accent === a.c} aria-label={a.name} title={a.name}
             className={accent === a.c ? 'on' : ''} style={{ background: a.c }} onClick={() => setAccent(a.c)} />
@@ -149,9 +218,10 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
             className={heat === i ? 'on' : ''} style={{ background: h.swatch }} onClick={() => setHeat(i)} />
         ))}
       </div>
+      </div>
 
       <div className="st-actions">
-        <button className="st-share" onClick={share} disabled={busy}>Share</button>
+        <button className="st-share" onClick={() => setSheet(true)} disabled={busy}>Share</button>
         <button className="st-save" onClick={save} disabled={busy}>Save image</button>
       </div>
       <p className="st-note" role="status">{note}</p>
@@ -161,6 +231,14 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
         {s.year > 2015 && <button onClick={() => load(s.user.login, s.year - 1, 'year')} disabled={busy}>You vs {s.year - 1}</button>}
         <button onClick={() => setAskFriend(true)}>Vs a friend →</button>
       </div>
+
+      {sheet && <ShareSheet s={s} url={shareUrl()} onClose={() => setSheet(false)} onMore={nativeShare} flash={flash} />}
+
+      {portal && createPortal(
+        <div className="st-arrows">
+          <button onClick={() => goStyle(style - 1)} disabled={style === 0} aria-label="Previous style">←</button>
+          <button onClick={() => goStyle(style + 1)} disabled={style === STYLES.length - 1} aria-label="Next style">→</button>
+        </div>, portal)}
 
       {askFriend && (
         <form className="st-friend" onSubmit={(e) => { e.preventDefault(); if (friend.trim()) load(friend.trim().replace(/^@/, ''), s.year, 'friend'); }}>
