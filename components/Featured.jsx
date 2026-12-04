@@ -1,15 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ACCENTS, CARDS } from './cards';
+import { ACCENTS, CARDS, STYLES } from './cards';
 
 // Well-known developers with public activity. Each gets a different style and colour.
 const PROFILES = [
-  { login: 'torvalds', style: 'Orbit', accent: 0 },
-  { login: 'sindresorhus', style: 'Album', accent: 4 },
-  { login: 'gaearon', style: 'Terminal', accent: 2 },
-  { login: 'yyx990803', style: 'Receipt', accent: 0 },
-  { login: 'antfu', style: 'Album', accent: 3 },
-  { login: 'karpathy', style: 'Orbit', accent: 1 },
+  { login: 'torvalds', style: 'Collage', accent: 0 },
+  { login: 'sindresorhus', style: 'Album', accent: 3 },
+  { login: 'gaearon', style: 'Collage', accent: 3 },
+  { login: 'yyx990803', style: 'Receipt', accent: 1 },
+  { login: 'antfu', style: 'Zine', accent: 4 },
+  { login: 'karpathy', style: 'Orbit', accent: 2 },
 ];
 const YEAR = new Date().getFullYear();
 
@@ -36,7 +36,7 @@ export default function Featured() {
             <p className="fp-eyebrow"><i />Examples</p>
             <h2 className="fp-h">Featured profiles</h2>
           </div>
-          <p className="fp-desc">Their {YEAR} cards in 4 styles and 5 colours, made from public GitHub data. Tap one to watch the full story.</p>
+          <p className="fp-desc">Their {YEAR} cards in {STYLES.length} styles and {ACCENTS.length} colours, made from public GitHub data. Tap one to watch the full story.</p>
         </div>
 
         <div className="fp-grid">

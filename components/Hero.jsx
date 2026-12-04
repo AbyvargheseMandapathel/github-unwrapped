@@ -119,9 +119,10 @@ export default function Hero() {
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const u = q.get('u');
-    if (!u) return;
-    const y = Number(q.get('y')) || NOW;
-    setUser(u); setYear(y);
+    const y = YEARS.includes(Number(q.get('y'))) ? Number(q.get('y')) : NOW;
+    setYear(y);
+    if (!u) return; // e.g. /?y=2025 from the footer just preselects the year
+    setUser(u);
     unwrap(u, y);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -135,7 +136,7 @@ export default function Hero() {
           Git Wrapped <small>{NOW}</small>
         </a>
         <nav className="dx-links">
-          <a href="#wall">Wall</a><a href="#examples">Examples</a><a href="#inside">What you get</a><a href="#api">API</a>
+          <a href="#wall">Wall</a><a href="#examples">Examples</a>
         </nav>
         <div className="dx-navr">
           <ThemeToggle />

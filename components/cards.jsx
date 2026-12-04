@@ -8,7 +8,7 @@ export const ACCENTS = [
   { name: 'Cobalt', c: '#3B5BFF' },
   { name: 'Pink', c: '#FF5FAE' },
 ];
-export const STYLES = ['Orbit', 'Album', 'Receipt', 'Terminal'];
+export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal'];
 
 export const avatar = (s) => `${s.user.avatarUrl}${s.user.avatarUrl.includes('?') ? '&' : '?'}s=160`;
 
@@ -166,5 +166,160 @@ function Terminal({ s }) {
   );
 }
 
-export const CARDS = { Orbit, Album, Receipt, Terminal };
+/* ---------- Collage family helpers ---------- */
+
+// Deterministic jagged polygon for torn-paper edges.
+function torn(seed, edges = 'tb', depth = 2.2) {
+  let x = seed * 9973;
+  const rnd = () => { x = (x * 16807) % 2147483647; return (x % 1000) / 1000; };
+  const pts = [];
+  const step = 4;
+  const top = edges.includes('t'), bot = edges.includes('b'), lft = edges.includes('l'), rgt = edges.includes('r');
+  for (let p = 0; p <= 100; p += step) pts.push(`${p}% ${top ? (rnd() * depth).toFixed(1) : 0}%`);
+  for (let p = step; p <= 100; p += step) pts.push(`${rgt ? (100 - rnd() * depth).toFixed(1) : 100}% ${p}%`);
+  for (let p = 100 - step; p >= 0; p -= step) pts.push(`${p}% ${bot ? (100 - rnd() * depth).toFixed(1) : 100}%`);
+  for (let p = 100 - step; p > 0; p -= step) pts.push(`${lft ? (rnd() * depth).toFixed(1) : 0}% ${p}%`);
+  return `polygon(${pts.join(',')})`;
+}
+const compact = (n) => (n >= 10000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '')}K` : fmt(n));
+const MONTHS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const FULL_MONTH = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+const LANG_SWATCH = ['var(--acc)', '#FF8FC8', '#C4B5FD', '#FF7A2F', '#9A9A9A'];
+
+const GhIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" /></svg>
+);
+
+function Languages({ s }) {
+  const langs = s.topLanguages.slice(0, 5);
+  return (
+    <>
+      <div className="cl-lbar">{langs.map((l, i) => <i key={l.name} style={{ width: `${l.percent}%`, background: LANG_SWATCH[i] }} />)}</div>
+      <div className="cl-legend">{langs.map((l, i) => <span key={l.name}><i style={{ background: LANG_SWATCH[i] }} />{l.name} {l.percent}%</span>)}</div>
+    </>
+  );
+}
+
+function MonthHeat({ s }) {
+  const max = Math.max(1, ...s.calendar);
+  const dow = s.calendarStart ? new Date(`${s.calendarStart}T00:00:00Z`).getUTCDay() : 0;
+  const cells = [...Array(dow).fill(-1), ...s.calendar];
+  return (
+    <div className="cl-heatwrap">
+      <div className="cl-days"><span /><span>Mon</span><span /><span>Wed</span><span /><span>Fri</span><span /></div>
+      <div>
+        <div className="sc-heat cl-heat">
+          {cells.map((c, i) => <i key={i} data-l={c < 0 ? 'x' : c === 0 ? 0 : Math.min(4, Math.ceil((c / max) * 4))} />)}
+        </div>
+        <div className="cl-months">{MONTHS3.map((m) => <span key={m}>{m}</span>)}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Collage: torn paper, tape and highlighter. */
+function Collage({ s }) {
+  const maxM = Math.max(1, ...s.byMonth.map((m) => m.count));
+  return (
+    <div className="sc sc-collage">
+      <span className="cl-rip cl-rip-a" style={{ clipPath: torn(3, 'bl', 6) }} />
+      <span className="cl-sun" />
+      <svg className="cl-star" viewBox="0 0 40 40"><path d="M20 4l4.5 10.5L36 16l-8.5 8 2.5 12L20 30l-10 6 2.5-12L4 16l11.5-1.5z" /></svg>
+
+      <header className="cl-brand"><span className="cl-logo">&lt;/&gt;</span>Git Wrapped <em>{s.year}</em></header>
+
+      <div className="cl-hero">
+        <div className="cl-polaroid">
+          <span className="cl-tape" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={avatar(s)} alt="" crossOrigin="anonymous" />
+        </div>
+        <div className="cl-titlebox">
+          <p className="cl-title">My {s.year}<br />in <mark>Code.</mark></p>
+          <svg className="cl-squig" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M2 10c18-8 30 6 48-2s30 6 48-2 14 4 20 0" /></svg>
+          <p className="cl-handle"><GhIcon />@{s.user.login}</p>
+          <span className="cl-arch">{s.archetype.name}</span>
+        </div>
+      </div>
+
+      <div className="cl-row">
+        <div className="cl-commits" style={{ clipPath: torn(7, 'tblr', 2.5) }}>
+          <small>Commits</small>
+          <b>{fmt(s.totals.commits)}</b>
+          <div className="cl-bars">{s.byMonth.map((m) => <i key={m.name} style={{ height: `${Math.max(10, (m.count / maxM) * 100)}%`, opacity: 0.35 + (m.count / maxM) * 0.65 }} />)}</div>
+        </div>
+        <div className="cl-streak" style={{ clipPath: torn(11, 'tblr', 3) }}>
+          <small>🔥 Streak</small>
+          <b>{s.streaks.longest.length}</b>
+          <span>days in a row</span>
+        </div>
+      </div>
+
+      <div className="cl-trio">
+        <div><small>Best month</small><b>{FULL_MONTH[s.bestMonth] || s.bestMonth}</b></div>
+        <div><small>Best day</small><b>{s.bestWeekday}</b></div>
+        <div><small>Stars</small><b>{compact(s.totalStars)}</b></div>
+      </div>
+
+      {s.topLanguages.length > 0 && (
+        <div className="cl-langs" style={{ clipPath: torn(19, 'tblr', 3) }}>
+          <p>&lt;/&gt; Top languages</p>
+          <Languages s={s} />
+        </div>
+      )}
+
+      <MonthHeat s={s} />
+
+      <footer className="cl-foot">
+        <span className="cl-site"><GhIcon />Git Wrapped</span>
+        <span className="cl-corner" style={{ clipPath: torn(23, 'tl', 8) }}><em>Wrapped<br />{s.year} ♛</em></span>
+      </footer>
+    </div>
+  );
+}
+
+/** Zine: photocopied black paper, ransom-note title, label-maker strips. */
+function Zine({ s }) {
+  const word = `MY${s.year}`.split('');
+  const lang = s.topLanguages[0];
+  const labels = [
+    ['Commits', fmt(s.totals.commits)],
+    ['Streak', `${s.streaks.longest.length} days`],
+    ['Pull requests', fmt(s.totals.pullRequests)],
+    ['Active days', fmt(s.activeDays)],
+    ['Stars', compact(s.totalStars)],
+  ];
+  return (
+    <div className="sc sc-zine">
+      <div className="zn-ransom">{word.map((ch, i) => <span key={i} className={`zr zr${i % 5}`}>{ch}</span>)}</div>
+      <p className="zn-sub">a year in code, cut &amp; pasted by <b>@{s.user.login}</b></p>
+
+      <div className="zn-mid">
+        <div className="zn-photo" style={{ clipPath: torn(5, 'tblr', 3) }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={avatar(s)} alt="" crossOrigin="anonymous" />
+        </div>
+        <div className="zn-labels">
+          {labels.map(([k, v], i) => <span key={k} className="zn-label" style={{ transform: `rotate(${[-2, 1.5, -1, 2, -1.5][i]}deg)` }}>{k} <b>{v}</b></span>)}
+        </div>
+      </div>
+
+      <p className="zn-note">best day: {s.bestWeekday.toLowerCase()}!! peak: {(FULL_MONTH[s.bestMonth] || s.bestMonth).toLowerCase()} ↗</p>
+
+      <div className="zn-big" style={{ clipPath: torn(13, 'tblr', 2) }}>
+        <b>{fmt(s.totals.contributions)}</b>
+        <span>contributions{lang ? `, mostly ${lang.name}` : ''}</span>
+      </div>
+
+      <div className="zn-heat"><Heat s={s} /></div>
+
+      <div className="zn-foot">
+        <span className="zn-stamp">{s.archetype.name}</span>
+        <span>issue #{s.year} · git wrapped</span>
+      </div>
+    </div>
+  );
+}
+
+export const CARDS = { Collage, Zine, Orbit, Album, Receipt, Terminal };
 
