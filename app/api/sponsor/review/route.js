@@ -19,10 +19,11 @@ export async function GET(req) {
   if (!t) return page('Not found', '<h1>Sponsorship not found</h1><p>It may already have been refunded.</p>', 404);
   if (t.status !== 'review') return page('Done', `<h1>Already handled</h1><p>Slide ${link.slot} is <b>${esc(t.status)}</b>.</p>`);
   const s = t.sponsor || {};
-  const refund = dollars(Math.round((t.paidCents || 0) * (1 - FEE_RATE)));
+  // 90% of the pre-tax price; Dodo adds the matching share of tax to the refund.
+  const refund = dollars(Math.round((t.amount || t.paidCents || 0) * (1 - FEE_RATE)));
   const action = link.action === 'approve'
     ? `<p>Put <b>${esc(s.name)}</b> live on slide ${link.slot} (${esc(t.slide)})?</p><form method="post"><button class="ok">Approve and go live</button></form>`
-    : `<p>Reject <b>${esc(s.name)}</b>, refund <b>${refund}</b> (10% fee kept) and reopen slide ${link.slot}?</p><form method="post"><button class="no">Reject and refund ${refund}</button></form>`;
+    : `<p>Reject <b>${esc(s.name)}</b>, refund <b>${refund}</b> + matching tax (10% fee kept) and reopen slide ${link.slot}?</p><form method="post"><button class="no">Reject and refund ${refund}</button></form>`;
   return page('Review sponsor', `<h1>Review sponsor</h1><p><a href="${esc(s.url)}">${esc(s.url)}</a> · paid ${dollars(t.paidCents || 0)}</p>${action}`);
 }
 
