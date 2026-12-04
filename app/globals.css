@@ -1469,3 +1469,21 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .sh-box .vs-card { margin-bottom: 4px; }
 .sh-box .vs-btn { color: inherit; }
 .sh-acts { margin-bottom: 6px; }
+
+/* Sold slot: logo if the sponsor gave one, otherwise the name shrunk to fit (never overflows) */
+.spn-slot .spn-sold { display: flex; align-items: center; min-width: 0; max-width: 100%; height: 44px; text-decoration: none; color: var(--tx); }
+.spn-slot .spn-sold img { max-width: 100%; max-height: 44px; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+.spn-slot .spn-sold b { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(17px, 2vw, 24px); color: var(--tx); }
+/* Buy-now button: one tidy row, price and "+ tax" together */
+.spn-slot .spn-claim { flex-wrap: wrap; row-gap: 2px; padding: 12px 16px; }
+.spn-slot .spn-claim span { white-space: nowrap; }
+.spn-slot .spn-claim b { white-space: nowrap; }
+.spn-claim b small { color: #000; }
+@media (max-width: 560px) {
+  .spn-slot { padding: 16px; min-height: 130px; }
+  .spn-slot b { font-size: 22px; }
+  .spn-slot .spn-claim { justify-content: center; text-align: center; font-size: 14px; }
+}
+.sp-cell { min-width: 0; padding-inline: 12px; }
+.sp-cell img { max-width: 85%; max-height: 44px; object-fit: contain; }
+.sp-word { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

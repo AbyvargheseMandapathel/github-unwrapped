@@ -101,7 +101,14 @@ export default async function SponsorPage({ searchParams }) {
                 <small>{String(x.n).padStart(2, '0')} · {x.slide}</small>
                 {x.status === 'sold' ? (
                   <>
-                    <b>{x.sponsor ? <a href={x.sponsor.url} target="_blank" rel="noopener noreferrer sponsored">{x.sponsor.name}</a> : 'Reserved'}</b>
+                    {x.sponsor ? (
+                      <a className="spn-sold" href={x.sponsor.url} target="_blank" rel="noopener noreferrer sponsored" title={x.sponsor.name}>
+                        {x.sponsor.logo
+                          // eslint-disable-next-line @next/next/no-img-element
+                          ? <img src={x.sponsor.logo} alt={x.sponsor.name} loading="lazy" />
+                          : <b>{x.sponsor.name}</b>}
+                      </a>
+                    ) : <b>Reserved</b>}
                     <span>Sold</span>
                   </>
                 ) : x.status === 'held' ? (
