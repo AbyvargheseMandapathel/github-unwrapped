@@ -1,0 +1,282 @@
+# 🎁 Git Wrapped 2026
+
+**Your year on GitHub, unwrapped.** You get an animated, story-style recap of your contributions, streaks, languages and developer archetype, plus a JSON API and an SVG card you can share.
+
+- ⚡ **No dependencies.** You only need Node.js 18 or newer: no `npm install` and no build step.
+- 🎬 **Story UI.** 11 animated full-screen slides that you tap or swipe through, like Instagram stories.
+- 📊 **Detailed stats.** Streaks, your busiest day, your strongest weekday, monthly trends, top languages and top repositories.
+- 🧬 **Developer archetype.** Find out if you're *The Machine*, *The Gatekeeper*, *The Weekend Warrior* or another type.
+- 🖼️ **Share card.** A 1200×630 SVG you can download, embed in a README or use as an og:image.
+
+---
+
+## Table of contents
+
+- [Quick start](#quick-start)
+- [Creating a GitHub token](#creating-a-github-token)
+- [Usage](#usage)
+- [API reference](#api-reference)
+- [Developer archetypes](#developer-archetypes)
+- [Configuration](#configuration)
+- [Project structure](#project-structure)
+- [How it works](#how-it-works)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
+
+---
+
+## Quick start
+
+```bash
+# 1. Go to the project folder
+cd wrapped-2026
+
+# 2. Add your GitHub token (see below)
+echo GITHUB_TOKEN=ghp_yourTokenHere > .env.local
+
+# 3. Run
+npm start
+```
+
+Open **http://localhost:3000**, enter a GitHub username and click **Unwrap →**.
+
+For development, `npm run dev` restarts the server whenever you save a file.
+
+---
+
+## Creating a GitHub token
+
+The app calls GitHub's GraphQL API, and that API requires a token.
+
+1. Go to **[github.com/settings/tokens/new](https://github.com/settings/tokens/new)**. This is the page for a personal access token (classic).
+2. Under **Note**, enter `git-wrapped`.
+3. Choose an **Expiration**.
+4. Tick these scopes:
+   - `public_repo`, in the **repo** section
+   - `read:user`, in the **user** section
+5. Click **Generate token** and copy it straight away. GitHub only shows it once.
+6. Create a `.env.local` file in the project root:
+
+   ```env
+   GITHUB_TOKEN=ghp_yourTokenHere
+   ```
+
+To check the setup, open http://localhost:3000/api/health. It should show `{"ok":true,"token":true}`.
+
+> 🔒 **Never commit `.env.local`.** Add it to `.gitignore`.
+
+---
+
+## Usage
+
+### In the browser
+
+| Action | Control |
+|---|---|
+| Next slide | Tap the right side, or press `→` or `Space` |
+| Previous slide | Tap the left side, or press `←` |
+| Close the story | `×` or `Esc` |
+
+Slides advance on their own every 6.5 seconds.
+
+**Links you can share:** `http://localhost:3000/?u=octocat&y=2026` opens straight into that user's story.
+
+### The slides
+
+1. Intro
+2. Total contributions
+3. Breakdown: commits, PRs, issues and reviews
+4. Heatmap of the year and the busiest day
+5. Longest and current streak
+6. Weekly rhythm and weekend share
+7. Month by month
+8. Top languages
+9. Top repositories
+10. Developer archetype
+11. Share card, with download and copy-link buttons
+
+---
+
+## API reference
+
+Every endpoint supports CORS and answers GET requests.
+
+### `GET /api/stats`
+
+Returns all stats as JSON.
+
+| Param | Required | Description |
+|---|---|---|
+| `username` | ✅ | GitHub username |
+| `year` | ❌ | A year from 2008 to the current year. Defaults to the current year. |
+
+```bash
+curl "http://localhost:3000/api/stats?username=octocat&year=2026"
+```
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "user": { "login": "octocat", "name": "The Octocat", "avatarUrl": "…", "followers": 1200, "memberSince": 2011 },
+  "year": 2026,
+  "range": { "from": "2026-01-01", "to": "2026-12-04" },
+  "totals": {
+    "contributions": 1342, "commits": 1020, "pullRequests": 84,
+    "issues": 31, "reviews": 112, "reposCreated": 6, "private": 0
+  },
+  "activeDays": 241,
+  "daysInRange": 338,
+  "streaks": {
+    "longest": { "length": 37, "start": "2026-03-02", "end": "2026-04-07" },
+    "current": 5
+  },
+  "peakDay": { "date": "2026-06-14", "count": 48 },
+  "bestWeekday": "Tuesday",
+  "bestMonth": "Jun",
+  "weekendShare": 0.18,
+  "byWeekday": [{ "name": "Sun", "count": 90 }, "…"],
+  "byMonth": [{ "name": "Jan", "count": 101 }, "…"],
+  "calendar": [0, 3, 5, "…one number per day"],
+  "calendarStart": "2026-01-01",
+  "topLanguages": [{ "name": "TypeScript", "color": "#3178c6", "percent": 54 }, "…"],
+  "topRepos": [{ "name": "octocat/hello", "url": "…", "stars": 320, "commits": 410, "language": "TypeScript" }, "…"],
+  "newRepos": 6,
+  "totalStars": 4821,
+  "archetype": { "name": "The Machine", "blurb": "Consistency is your superpower." }
+}
+```
+</details>
+
+**Field notes**
+- For the current year, every figure counts up to today.
+- `topLanguages` is weighted by your commits in each repository. If you made fewer than 3 commits that year, it uses the main languages of your own repositories instead.
+- `topRepos` only lists public repositories.
+- `private` is the number of private contributions. It is only above zero if you turned on private contribution counts in your GitHub profile settings.
+
+### `GET /api/card.svg`
+
+Returns a 1200×630 SVG share card and takes the same parameters as `/api/stats`.
+
+```md
+![My 2026 on GitHub](https://your-domain.com/api/card.svg?username=octocat&year=2026)
+```
+
+### `GET /api/health`
+
+```json
+{ "ok": true, "token": true }
+```
+
+### Errors
+
+| Status | Meaning |
+|---|---|
+| `400` | The username or year is invalid |
+| `404` | That GitHub user doesn't exist |
+| `500` | The token is missing or invalid |
+| `502` | GitHub's API returned an error or hit its rate limit |
+
+Error responses look like `{ "error": "message" }`.
+
+---
+
+## Developer archetypes
+
+The first rule that matches decides your archetype:
+
+| Archetype | When it's assigned |
+|---|---|
+| 👀 **The Lurker** | No contributions that year |
+| 🛡️ **The Gatekeeper** | More than 20 reviews, and reviews exceed 50% of commits |
+| 🤝 **The Collaborator** | More than 15 PRs, and PRs exceed 30% of commits |
+| 🐛 **The Bug Hunter** | More than 15 issues, and more issues than PRs |
+| 🤖 **The Machine** | A longest streak of 30 days or more |
+| 🏖️ **The Weekend Warrior** | More than 35% of contributions on weekends |
+| 🏛️ **The Architect** | 10 or more new repositories that year |
+| 🏃 **The Sprinter** | 40 or more contributions in a single day |
+| 🛠️ **The Craftsperson** | Everyone else |
+
+To change the rules, edit `archetype()` in [`lib/stats.js`](lib/stats.js).
+
+---
+
+## Configuration
+
+Set these in `.env.local`, in `.env` or in the environment:
+
+| Variable | Default | Description |
+|---|---|---|
+| `GITHUB_TOKEN` | — | **Required.** Your GitHub personal access token |
+| `PORT` | `3000` | The port the server listens on |
+
+Results are kept in memory for **10 minutes**, and the cache holds up to 500 entries. To change this, edit `CACHE_MS` in `server.js`.
+
+---
+
+## Project structure
+
+```
+wrapped-2026/
+├── server.js           # HTTP server: routing, .env loader, cache, static files
+├── lib/
+│   ├── stats.js        # GitHub GraphQL query and stats calculations
+│   └── card.js         # SVG share card renderer
+├── public/
+│   └── index.html      # Story UI (HTML, CSS and JS in one file)
+├── package.json
+└── .env.local          # Your token (not committed)
+```
+
+---
+
+## How it works
+
+1. **A single GraphQL request.** `lib/stats.js` fetches the user's contribution calendar, contribution totals, commits per repository and repositories in one call to GitHub, limited to the chosen year.
+2. **Calculation.** Daily counts become streaks, weekday and month totals, the peak day and the weekend share. Languages are weighted by how many commits you made in each repository.
+3. **Archetype.** Simple rules applied to your stats pick your type.
+4. **Display.** The UI fetches `/api/stats` and builds the slides. The share card is the same data drawn as SVG on the server.
+
+---
+
+## Deployment
+
+The app is a plain Node server, so any Node host can run it.
+
+**Render, Railway or Fly.io**
+- Build command: *(none)*
+- Start command: `npm start`
+- Environment variable: `GITHUB_TOKEN`
+
+**Your own server (VPS)**
+```bash
+GITHUB_TOKEN=ghp_xxx PORT=8080 node server.js
+```
+Use pm2 or systemd to keep it running, and put a reverse proxy such as nginx or Caddy in front for HTTPS.
+
+> GitHub's rate limit for GraphQL is 5,000 points per hour per token. The built-in cache keeps a busy public deployment within that limit.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Server is missing GITHUB_TOKEN` | Check that `.env.local` is in the project root and contains `GITHUB_TOKEN=...` with no quotes. Then restart the server. |
+| `GitHub token is missing or invalid` | The token has expired or was copied incorrectly. Create a new one. |
+| `User not found` | Check the spelling of the username. |
+| Everything shows 0 | The user may have no public activity that year. Try another year. |
+| `SyntaxError: Cannot use import` | Upgrade to Node 18 or newer and run `node -v` to confirm. |
+| Port already in use | Run on another port, for example `PORT=4000 npm start`. |
+
+---
+
+## Credits
+
+This project was inspired by [gabriel-pineda/git-wrapped-api](https://github.com/gabriel-pineda/git-wrapped-api) and rewritten from scratch with a new design and more stats.
+
+## License
+
+MIT
