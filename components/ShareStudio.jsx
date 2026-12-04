@@ -135,7 +135,8 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
   };
 
   const flash = (t) => { setNote(t); setTimeout(() => setNote(''), 2500); };
-  const shareUrl = () => `${location.origin}/?u=${s.user.login}&y=${s.year}`;
+  // Shares point at the indexable profile page, so every share is also a link Google can follow.
+  const shareUrl = () => `${location.origin}/u/${s.user.login}${s.year === new Date().getFullYear() ? '' : `?y=${s.year}`}`;
   const fileName = `git-wrapped-${s.user.login}-${s.year}-${STYLES[style].toLowerCase()}.png`;
 
   async function render() {

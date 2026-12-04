@@ -7,7 +7,7 @@ const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '600'], variab
 const hero = Archivo({ subsets: ['latin'], axes: ['wdth'], style: ['normal', 'italic'], variable: '--font-hero' });
 const hand = Caveat({ subsets: ['latin'], weight: ['700'], variable: '--font-hand' });
 
-const SITE = process.env.SITE_URL || 'http://localhost:3000';
+import { SITE } from '@/lib/site';
 const DESCRIPTION = 'Replay your GitHub year as a story: commits, streaks, languages, and a card to share.';
 
 export const metadata = {

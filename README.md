@@ -1,5 +1,7 @@
 # 🎁 Git Wrapped 2026
 
+**Live at [gitwrapped.site](https://gitwrapped.site)**
+
 **Your year on GitHub, unwrapped.** You get an animated, story-style recap of your contributions, streaks, languages and developer archetype, plus a JSON API and an SVG card you can share.
 
 - ⚡ **Next.js App Router.** React components, route handlers for the API and `next/font`. No other dependencies.
@@ -89,7 +91,7 @@ To check the setup, open http://localhost:3000/api/health. It should show `{"ok"
 
 Slides advance on their own every 6.5 seconds.
 
-**Links you can share:** `http://localhost:3000/?u=octocat&y=2026` opens straight into that user's story.
+**Links you can share:** `https://gitwrapped.site/u/octocat` is that user's public, indexable page (`?y=2025` for past years); `/?u=octocat&y=2026` opens straight into their story.
 
 ### The slides
 
@@ -170,7 +172,7 @@ curl "http://localhost:3000/api/stats?username=octocat&year=2026"
 Returns a 1200×630 SVG share card and takes the same parameters as `/api/stats`.
 
 ```md
-![My 2026 on GitHub](https://your-domain.com/api/card.svg?username=octocat&year=2026)
+![My 2026 on GitHub](https://gitwrapped.site/api/card.svg?username=octocat&year=2026)
 ```
 
 ### `GET /api/batch`
@@ -239,7 +241,7 @@ Each story has 8 numbered slides, and each slide can carry one sponsor for the s
 **Setup**
 
 1. In Dodo, create a **one-time** product (for example "Story slide sponsorship") and turn on **Pay What You Want** with a minimum price of $99. The server sets the real price at checkout.
-2. Add a webhook pointing to `https://your-domain/api/sponsor/webhook`, subscribed to `payment.succeeded`, `payment.failed` and `payment.cancelled`.
+2. Add a webhook pointing to `https://gitwrapped.site/api/sponsor/webhook`, subscribed to `payment.succeeded`, `payment.failed` and `payment.cancelled`.
 3. Add these to `.env.local`:
 
 ```bash
@@ -247,10 +249,10 @@ DODO_API_KEY=...            # test or live API key
 DODO_PRODUCT_ID=pdt_...     # the product from step 1
 DODO_WEBHOOK_SECRET=whsec_...
 DODO_ENV=test               # "live" when you go live
-SITE_URL=https://your-domain   # where Dodo sends buyers back to; also used in email links
+SITE_URL=https://gitwrapped.site   # where Dodo sends buyers back to; also used in email links
 ADMIN_EMAIL=you@example.com    # gets "new sponsor" emails with Approve / Reject links
 RESEND_API_KEY=re_...          # https://resend.com, for all sponsor emails
-EMAIL_FROM="Git Wrapped <sponsors@your-domain>"  # a sender on a domain verified in Resend
+EMAIL_FROM="Git Wrapped <sponsors@gitwrapped.site>"  # a sender on a domain verified in Resend
 REVIEW_SECRET=long-random-string  # signs the Approve / Reject links
 ```
 
