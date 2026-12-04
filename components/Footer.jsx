@@ -32,7 +32,7 @@ export default async function Footer() {
               </a>
             ))}
           </div>
-          <a className="ft-band-cta" href="/sponsor">Become a sponsor →</a>
+          <a className="ft-band-cta" href="/sponsor" data-ml-goal="sponsor_cta">Become a sponsor →</a>
         </div>
 
         <div className="ft-bottom">

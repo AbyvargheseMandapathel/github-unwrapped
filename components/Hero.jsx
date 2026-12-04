@@ -43,6 +43,7 @@ export default function Hero() {
       if (!featured) refreshWall();
       setMsg({ text: '', err: false });
       setStats(data);
+      window.minilytics?.('goal', 'wrapped_generated', { year: y, featured: Boolean(featured) });
       history.replaceState(null, '', `/?u=${data.user.login}&y=${y}`);
     } catch (e) {
       setMsg({ text: e.message, err: true });
@@ -107,7 +108,7 @@ export default function Hero() {
             <select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
               {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
-            <button type="submit" disabled={busy}>{busy ? 'Generating…' : 'Generate my Wrapped'}</button>
+            <button type="submit" data-ml-goal="generate_wrapped" disabled={busy}>{busy ? 'Generating…' : 'Generate my Wrapped'}</button>
           </form>
           <p className={`dx-msg ${msg.err ? 'err' : ''}`} role="status">{msg.text}</p>
 

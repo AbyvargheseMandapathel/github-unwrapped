@@ -56,6 +56,7 @@ export default function HeadToHead() {
     try {
       const [sa, sb] = await Promise.all([load(x), load(y)]);
       setRes({ a: sa, b: sb });
+      window.minilytics?.('goal', 'compare_done');
       setCopied(false);
     } catch (e2) { setErr(e2.message); setRes(null); }
     finally { setBusy(false); }
@@ -72,7 +73,7 @@ export default function HeadToHead() {
 
   const cardUrl = () => `/api/vs?a=${res.a.user.login}&b=${res.b.user.login}&year=${YEAR}`;
   async function copy() {
-    try { await navigator.clipboard.writeText(shareUrl()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }
+    try { await navigator.clipboard.writeText(shareUrl()); setCopied(true); setTimeout(() => setCopied(false), 2000); window.minilytics?.('goal', 'copy_link', { from: 'compare' }); } catch { /* clipboard blocked */ }
   }
   const enc = encodeURIComponent;
   const links = () => [
@@ -85,13 +86,14 @@ export default function HeadToHead() {
     const blob = await fetch(cardUrl()).then((r) => r.blob());
     const a2 = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${res.a.user.login}-vs-${res.b.user.login}-${YEAR}.png` });
     a2.click(); setTimeout(() => URL.revokeObjectURL(a2.href), 1000);
+    window.minilytics?.('goal', 'download_card', { from: 'compare' });
   }
   // Phones: share the card image itself (Instagram, WhatsApp status...) where the browser allows files.
   async function shareImage() {
     try {
       const blob = await fetch(cardUrl()).then((r) => r.blob());
       const file = new File([blob], `${res.a.user.login}-vs-${res.b.user.login}.png`, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: `${shareText()} ${shareUrl()}` });
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${shareText()} ${shareUrl()}` }); window.minilytics?.('goal', 'share_image', { from: 'compare' }); }
       else download();
     } catch { /* cancelled */ }
   }
@@ -112,7 +114,7 @@ export default function HeadToHead() {
           <label><span>@</span><input value={a} onChange={(e) => setA(e.target.value)} placeholder="you" aria-label="Your GitHub username" spellCheck="false" autoComplete="off" /></label>
           <em aria-hidden="true">vs</em>
           <label><span>@</span><input value={b} onChange={(e) => setB(e.target.value)} placeholder="a-friend" aria-label="Friend's GitHub username" spellCheck="false" autoComplete="off" /></label>
-          <button type="submit" disabled={busy}>{busy ? 'Comparing…' : res ? 'Rematch' : 'Compare'}</button>
+          <button type="submit" data-ml-goal="compare_click" disabled={busy}>{busy ? 'Comparing…' : res ? 'Rematch' : 'Compare'}</button>
         </form>
         <p className="h2h-err" role="status">{err}</p>
 

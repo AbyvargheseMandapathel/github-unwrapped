@@ -28,13 +28,14 @@ export default function SlotCheckout({ n, slide, price }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+      window.minilytics?.('goal', 'checkout_opened', { slot: n, price: String(price).replace(/[^0-9.]/g, '') });
       location.href = data.url;
     } catch (e2) { setErr(e2.message); setBusy(false); }
   }
 
   return (
     <>
-      <button type="button" className="spn-claim" onClick={() => setOpen(true)}><span>Buy now</span><b>{price} <small>+ tax</small> →</b></button>
+      <button type="button" className="spn-claim" data-ml-goal="checkout_click" data-ml-goal-slot={n} data-ml-goal-price={String(price).replace(/[^0-9.]/g, '')} onClick={() => setOpen(true)}><span>Buy now</span><b>{price} <small>+ tax</small> →</b></button>
       {open && createPortal(
         <div className="spn-modal" onClick={() => !busy && setOpen(false)}>
           <form className="spn-form" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
@@ -54,7 +55,7 @@ export default function SlotCheckout({ n, slide, price }) {
               <label className="spn-agree"><input type="checkbox" required checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} /> I confirm this is a developer tool and agree to the review and 10% fee refund policy.</label>
             </div>
             <p className="spn-ferr" role="status">{err}</p>
-            <button type="submit" className="spn-btn" disabled={busy}>{busy ? 'Opening checkout…' : `Pay ${price} + tax`}</button>
+            <button type="submit" className="spn-btn" data-ml-goal="pay_click" data-ml-goal-slot={n} data-ml-goal-price={String(price).replace(/[^0-9.]/g, '')} disabled={busy}>{busy ? 'Opening checkout…' : `Pay ${price} + tax`}</button>
             <p className="spn-fnote">Secure checkout by Dodo Payments. Prices exclude tax; any VAT, GST or sales tax for your country is added at checkout, and you get a tax invoice by email. First come, first served: you get the next open slide, held for 15 minutes while you pay.</p>
           </form>
         </div>,

@@ -75,7 +75,7 @@ export default async function SponsorPage({ searchParams }) {
           <h1>Be part of<br />every dev&apos;s <span>year.</span></h1>
           <p className="spn-lede">Git Wrapped turns a developer&apos;s GitHub year into a story they share. Sponsors sit right next to that moment, in front of an audience that builds things.</p>
           <div className="spn-ctas">
-            <a className="spn-btn" href="#slots">{left ? `Claim a slide · ${price} + tax` : 'Sold out'}</a>
+            <a className="spn-btn" href="#slots" data-ml-goal="pricing_cta">{left ? `Claim a slide · ${price} + tax` : 'Sold out'}</a>
             <a className="spn-ghost" href="#slots">See the 8 slots</a>
           </div>
           <div className="spn-stats">
@@ -200,7 +200,7 @@ export default async function SponsorPage({ searchParams }) {
               <h2>Let&apos;s wrap {YEAR}<br />together.</h2>
               <p>Pick a free slide, pay once, and your card goes live for the whole season.</p>
             </div>
-            <a className="spn-btn dark" href="#slots">{left ? `Claim a slide · ${price} + tax` : 'See the slots'}</a>
+            <a className="spn-btn dark" href="#slots" data-ml-goal="pricing_cta">{left ? `Claim a slide · ${price} + tax` : 'See the slots'}</a>
           </div>
         </section>
       </main>

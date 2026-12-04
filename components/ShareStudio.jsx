@@ -67,7 +67,7 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
   const card = `${origin}/api/card.svg?username=${s.user.login}&year=${s.year}`;
   const md = `[![My ${s.year} GitHub Wrapped](${card})](${url})`;
   const copy = async (v, msg) => {
-    try { await navigator.clipboard.writeText(v); flash(msg); } catch { flash('Could not copy. Select the text instead.'); }
+    try { await navigator.clipboard.writeText(v); flash(msg); window.minilytics?.('goal', 'copy_link', { what: msg }); } catch { flash('Could not copy. Select the text instead.'); }
   };
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && (e.stopPropagation(), onClose());
@@ -84,6 +84,7 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
       const blob = await fetch(png).then((r) => r.blob());
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: fileName });
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      window.minilytics?.('goal', 'download_card', { from: 'story' });
     } catch { flash('Could not download. Try again.'); }
   };
   // Phones: share the image itself (Instagram, WhatsApp status...) where the browser allows files.
@@ -91,7 +92,7 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
     try {
       const blob = await fetch(png).then((r) => r.blob());
       const file = new File([blob], fileName, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: `${text} ${url}` });
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); window.minilytics?.('goal', 'share_image', { from: 'story' }); }
       else download();
     } catch { /* cancelled */ }
   };
@@ -179,6 +180,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
       const a = document.createElement('a');
       a.href = url; a.download = fileName; a.click();
       flash('Image saved');
+      window.minilytics?.('goal', 'download_card', { from: 'studio', style: STYLES[style] });
     } catch { flash('Could not create the image. Try again.'); }
     finally { setBusy(false); }
   }
@@ -192,6 +194,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
       const text = `My ${s.year} in code`;
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text, url: shareUrl() });
       else await navigator.share({ text, url: shareUrl() });
+      window.minilytics?.('goal', 'share_image', { from: 'studio' });
     } catch (e) {
       if (e?.name !== 'AbortError') flash('Could not open sharing. Copy the link instead.');
     } finally { setBusy(false); }

@@ -20,7 +20,9 @@ export async function POST(req) {
     if (!tagline) throw new SlotError('Add a short tagline');
     if (!/^https:\/\/[^\s]+$/i.test(logo)) throw new SlotError('The logo link must start with https://');
 
-    const out = await startCheckout({ sponsor: { name, url, tagline, logo }, email, contact, origin: siteUrl(), buyer: ipHash(clientIp(req)) });
+    const out = await startCheckout({ sponsor: { name, url, tagline, logo }, email, contact, origin: siteUrl(), buyer: ipHash(clientIp(req)),
+      // Minilytics cookies, so the payment is credited to the visit that brought the buyer.
+      attribution: { visitor: req.cookies.get('ml_vid')?.value?.slice(0, 100), session: req.cookies.get('ml_sid')?.value?.slice(0, 100) } });
     return Response.json(out);
   } catch (e) {
     const status = e instanceof SlotError ? e.status : 500;

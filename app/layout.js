@@ -1,3 +1,4 @@
+import Script from 'next/script';
 import { Archivo, Caveat, Fraunces, Figtree, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -36,7 +37,13 @@ export default function RootLayout({ children }) {
           <script defer src="https://analytics.rankbid.online/script.js" data-website-id="69456166-3f51-4389-93e1-6acdd5995208" data-domains="gitwrapped.site,www.gitwrapped.site" />
         )}
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Minilytics: analytics and Dodo revenue attribution (sets ml_vid / ml_sid cookies). */}
+        {process.env.NODE_ENV === 'production' && (
+          <Script defer data-website-id="2x4k5g6e6s55686n" src="https://minilytics.trendingdevtools.online/js/script.js" strategy="afterInteractive" />
+        )}
+      </body>
     </html>
   );
 }
