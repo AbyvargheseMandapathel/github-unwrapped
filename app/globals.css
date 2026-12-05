@@ -2133,3 +2133,20 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   .spn-eye { flex-wrap: wrap; row-gap: 10px; font-size: 11px; }
   .spn-left { margin-left: 0; }
 }
+@media (max-width: 480px) {
+  /* Leaderboard rows: give the username the room */
+  .lb-row { grid-template-columns: 34px 1fr auto; gap: 10px; padding: 10px 14px 10px 10px; }
+  .lb-row.top .lb-rank { width: 30px; height: 30px; border-radius: 9px; font-size: 14px; }
+  .lb-rank { font-size: 15px; }
+  .lb-who img { width: 32px; height: 32px; }
+  .lb-who b { font-size: 15px; }
+  .lb-who small { font-size: 12px; }
+  .lb-score small { display: none; }
+  .lb-score b { font-size: 22px; }
+  .lb-me-top { gap: 32px; }
+}
+@media (max-width: 360px) {
+  /* Very narrow phones: smaller logo so it clears the nav buttons */
+  .dx-brand { font-size: 18px; gap: 8px; }
+  .dx-logo { width: 34px; height: 34px; }
+}
