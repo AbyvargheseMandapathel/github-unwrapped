@@ -1513,8 +1513,10 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   /* Share the spare height: above the heading, and evenly above and below the "N developers" line */
   .fold .dx-hero { align-items: stretch; }
   .fold .dx-copy { display: flex; flex-direction: column; }
-  .fold .dx-copy > :first-child { margin-top: auto; }
-  .fold .dx-proof { margin-block: auto; align-self: flex-start; }
+  .fold .dx-hero { padding-bottom: 0; }
+  .fold .dx-copy { justify-content: flex-start; padding-top: 4vh; }
+  /* Last row fills the rest of the hero; its text sits centred between the divider and the bottom edge */
+  .fold .dx-proof { flex: 1; align-self: stretch; align-content: center; margin-top: 3vh; padding-top: 0; min-height: 64px; }
 }
 .fp-more { margin-top: 36px; text-align: center; }
 .fp-more a { display: inline-flex; padding: 12px 22px; border: 1px solid var(--ln2); border-radius: 999px; color: var(--tx); font-weight: 700; text-decoration: none; }
