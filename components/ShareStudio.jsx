@@ -78,10 +78,27 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
 
   // The share card: a 1200x630 PNG of the year (also the link preview image).
   const png = `/api/og?username=${s.user.login}&year=${s.year}`;
+  const svgUrl = `/api/card.svg?username=${s.user.login}&year=${s.year}`;
   const fileName = `${s.user.login}-git-wrapped-${s.year}.png`;
+  // The share image is the same design as the GitHub embed card: rasterize the SVG to a PNG,
+  // falling back to the server-made PNG if the browser can't.
+  const cardBlob = async () => {
+    try {
+      const svg = await fetch(svgUrl).then((r) => { if (!r.ok) throw new Error(); return r.text(); });
+      const img = new Image();
+      img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      await img.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: 2400, height: 1260 });
+      c.getContext('2d').drawImage(img, 0, 0, 2400, 1260);
+      URL.revokeObjectURL(img.src);
+      const b = await new Promise((r) => c.toBlob(r, 'image/png'));
+      if (b && b.size > 2000) return b;
+    } catch { /* fall through */ }
+    return fetch(png).then((r) => r.blob());
+  };
   const download = async () => {
     try {
-      const blob = await fetch(png).then((r) => r.blob());
+      const blob = await cardBlob();
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: fileName });
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       window.minilytics?.('goal', 'download_card', { from: 'story' });
@@ -90,7 +107,7 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
   // Phones: share the image itself (Instagram, WhatsApp status...) where the browser allows files.
   const shareImage = async () => {
     try {
-      const blob = await fetch(png).then((r) => r.blob());
+      const blob = await cardBlob();
       const file = new File([blob], fileName, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); window.minilytics?.('goal', 'share_image', { from: 'story' }); }
       else download();
@@ -105,7 +122,7 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
           <button className="sh-x" onClick={onClose} aria-label="Close" autoFocus>×</button>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="vs-card" src={png} alt={`${s.user.login}'s ${s.year} share card`} width={1200} height={630} />
+        <img className="vs-card" src={svgUrl} alt={`${s.user.login}'s ${s.year} share card`} width={1200} height={630} />
         <div className="vs-acts sh-acts">
           <button type="button" className="vs-btn main" onClick={shareImage}>Share image</button>
           <button type="button" className="vs-btn" onClick={download}>Download PNG</button>
