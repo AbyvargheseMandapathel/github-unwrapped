@@ -170,6 +170,10 @@ export default function HeadToHead() {
   const shareText = () => `${duel?.verdict || `@${res.a.user.login} vs @${res.b.user.login}`} on GitHub in ${YEAR}. Who wins your matchup? ${hashtag(YEAR)}`;
   const cardUrl = () => `/api/vs?a=${res.a.user.login}&b=${res.b.user.login}&year=${YEAR}`;
 
+  // Render the share image now, so it is cached before X / WhatsApp come to fetch it.
+  const warmKey = res?.a && res?.b ? `${res.a.user.login},${res.b.user.login}` : '';
+  useEffect(() => { if (warmKey) fetch(cardUrl()).catch(() => {}); }, [warmKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(shareUrl());

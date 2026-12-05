@@ -43,7 +43,7 @@ export async function GET(req) {
   const Player = ({ s, win, right }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexDirection: right ? 'row-reverse' : 'row', width: 400 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={s.user.avatarUrl} width={84} height={84} alt="" style={{ borderRadius: 24, border: `4px solid ${win ? GREEN : '#2A2A2A'}` }} />
+      <img src={`${s.user.avatarUrl}${s.user.avatarUrl.includes("?") ? "&" : "?"}s=168`} width={84} height={84} alt="" style={{ borderRadius: 24, border: `4px solid ${win ? GREEN : '#2A2A2A'}` }} />
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: right ? 'flex-end' : 'flex-start' }}>
         <div style={{ fontSize: 30, fontWeight: 900, letterSpacing: -1, color: win ? GREEN : '#F5F5F2' }}>{`@${clip(s.user.login, 18)}`}</div>
         <div style={{ fontSize: 19, color: '#8A8A86' }}>{s.archetype.name}</div>
@@ -87,6 +87,6 @@ export async function GET(req) {
         </div>
       </div>
     ),
-    { ...OG_SIZE, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' } },
+    { ...OG_SIZE, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' } },
   );
 }

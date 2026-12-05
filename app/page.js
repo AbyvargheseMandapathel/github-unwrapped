@@ -19,8 +19,8 @@ export async function generateMetadata({ searchParams }) {
       title: `@${vs[0]} vs @${vs[1]}: GitHub head to head`,
       description: `Who had the bigger ${new Date().getFullYear()} on GitHub? @${vs[0]} and @${vs[1]} go six rounds: contributions, commits, streaks, active days, stars and pull requests.`,
       robots: { index: false },
-      openGraph: { images: [{ url: `/api/vs?a=${vs[0]}&b=${vs[1]}`, width: 1200, height: 630 }] },
-      twitter: { card: 'summary_large_image', images: [`/api/vs?a=${vs[0]}&b=${vs[1]}`] },
+      openGraph: { images: [{ url: `/api/vs?a=${vs[0]}&b=${vs[1]}&year=${new Date().getFullYear()}`, width: 1200, height: 630 }] },
+      twitter: { card: 'summary_large_image', images: [`/api/vs?a=${vs[0]}&b=${vs[1]}&year=${new Date().getFullYear()}`] },
     };
   }
   const u = typeof q?.u === 'string' && /^[a-zA-Z0-9-]{1,39}$/.test(q.u) ? q.u : null;
