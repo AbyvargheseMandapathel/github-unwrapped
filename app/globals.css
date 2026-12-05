@@ -2041,3 +2041,6 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .sy-score li { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1.5px dashed currentColor; }
 .sy-score b small { opacity: .6; font-weight: 500; }
 .dx-logo { flex: none; }
+.st-links { flex-wrap: wrap; gap: 4px 12px; }
+.st-links a { color: var(--acc); font: 700 12px var(--mono); text-decoration: none; padding: 4px 0; }
+.st-links a:hover { text-decoration: underline; }

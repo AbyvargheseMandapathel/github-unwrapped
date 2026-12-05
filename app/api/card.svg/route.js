@@ -1,4 +1,5 @@
 import { renderCard } from '@/lib/card';
+import { rankOf } from '@/lib/leaderboard';
 import { rateLimit } from '@/lib/guard';
 import { cacheHeaders, cachedStats, errorResponse, parseQuery } from '@/lib/server';
 
@@ -9,8 +10,8 @@ export async function GET(req) {
     const limited = await rateLimit(req, 'card', 60, 60);
     if (limited) return limited;
     const { username, year } = parseQuery(req.url);
-    const stats = await cachedStats(username, year);
-    return new Response(renderCard(stats), {
+    const [stats, rank] = await Promise.all([cachedStats(username, year), rankOf(year, username)]);
+    return new Response(renderCard(stats, rank), {
       headers: {
         'Content-Type': 'image/svg+xml',
         ...cacheHeaders(year),

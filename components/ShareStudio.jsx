@@ -55,7 +55,7 @@ const enc = encodeURIComponent;
 function ShareSheet({ s, url, onClose, onMore, flash }) {
   const [origin, setOrigin] = useState('');
   useEffect(() => setOrigin(location.origin), []);
-  const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}. Get yours at gitwrapped.site`;
+  const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}.${s.rank ? ` #${s.rank} on the leaderboard.` : ''} Get yours at gitwrapped.site`;
   const links = [
     ['X', `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`],
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`],
@@ -169,6 +169,15 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
   const [friend, setFriend] = useState('');
   const track = useRef(null);
   const cardRefs = useRef([]);
+  // Leaderboard rank, shown on the cards ("#42 on gitwrapped.site/leaderboard").
+  const [rank, setRank] = useState(null);
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/leaderboard?year=${s.year}&login=${encodeURIComponent(s.user.login)}`)
+      .then((r) => r.json()).then((r) => { if (!off && r.me) setRank(r.me.rank); }).catch(() => {});
+    return () => { off = true; };
+  }, [s.year, s.user.login]);
+  const sr = rank ? { ...s, rank } : s;
 
   const onScroll = () => {
     const el = track.current;
@@ -270,7 +279,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
           const Card = CARDS[name];
           return (
             <div className={`st-slide ${i === style ? 'on' : ''}`} key={name} onClick={() => i !== style && goStyle(i)}>
-              <Fit><div className="st-card" ref={(el) => { cardRefs.current[i] = el; }}><Card s={s} /></div></Fit>
+              <Fit><div className="st-card" ref={(el) => { cardRefs.current[i] = el; }}><Card s={sr} /></div></Fit>
             </div>
           );
         })}
@@ -307,9 +316,10 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
         <button onClick={onReplay}>↺ Replay</button>
         {s.year > 2015 && <button onClick={() => load(s.user.login, s.year - 1, 'year')} disabled={busy}>You vs {s.year - 1}</button>}
         <button onClick={() => setAskFriend(true)}>Vs a friend →</button>
+        <a href="/leaderboard">🏆 {rank ? `#${rank} on the leaderboard` : 'Leaderboard'}</a>
       </div>
 
-      {sheet && <ShareSheet s={s} url={shareUrl()} onClose={() => setSheet(false)} onMore={nativeShare} flash={flash} />}
+      {sheet && <ShareSheet s={sr} url={shareUrl()} onClose={() => setSheet(false)} onMore={nativeShare} flash={flash} />}
 
       {portal && createPortal(
         <div className="st-arrows">
