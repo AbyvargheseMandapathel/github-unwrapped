@@ -12,7 +12,7 @@ export async function POST(req) {
   try {
     const b = await req.json().catch(() => ({}));
     const name = clean(b.name, 40), url = clean(b.url, 200), tagline = clean(b.tagline, 60), email = clean(b.email, 120), logo = clean(b.logo, 300), contact = clean(b.contact, 120);
-    if (b.agree !== true) throw new SlotError('Please confirm your product is a developer tool and accept the review policy');
+    if (b.agree !== true) throw new SlotError('Please confirm you’ve checked with us on X and understand payments are non-refundable');
     if (!name) throw new SlotError('Add your brand name');
     if (!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(url)) throw new SlotError('Add your website, starting with https://');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new SlotError('Add an email for the receipt');

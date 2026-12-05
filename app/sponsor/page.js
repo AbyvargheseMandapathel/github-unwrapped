@@ -27,7 +27,7 @@ const FAQ = [
   ['Is tax included?', 'No. Prices are shown excluding tax. Dodo Payments, our payment provider and merchant of record, adds any VAT, GST or sales tax for your country at checkout, so you see the exact total before you pay.'],
   ['Do I get an invoice?', 'Yes. Dodo Payments emails a receipt and tax invoice to the email you enter at checkout. Need your company’s VAT or GST number on it? DM @abyvarghese2000 on X before you pay.'],
   ['What do you need from me?', 'Your brand name, website, a one-line tagline, a square logo link, an email for the receipt and a way to reach you. You fill them in before you pay.'],
-  ['Do you review sponsors?', 'Yes. Every sponsor is reviewed within 48 hours of payment, and we favour developer tools. If a sponsor isn\'t a fit, we refund the payment minus a 10% processing fee. If we haven\'t replied within 48 hours, your card goes live automatically.'],
+  ['Do you review sponsors?', 'Yes. Please message us on X (@abyvarghese2000) before you pay, and we\u2019ll confirm your product is a fit, usually the same day. Any genuine product is welcome; we do not accept gambling, crypto schemes, adult content or spammy links. Payments are final and non-refundable, so please check with us first.'],
   ['Can I ask before paying, or verify my brand?', 'Yes. DM @abyvarghese2000 on X (x.com/abyvarghese2000) before you pay, or any time you need help with your slot.'],
   ['Can I change my tagline or logo later?', 'Yes. DM @abyvarghese2000 on X with the new tagline or logo link and we update your card, usually the same day.'],
 ];
@@ -159,12 +159,12 @@ export default async function SponsorPage({ searchParams }) {
         <section className="dx-wrap spn-sec" id="review">
           <div className="spn-review">
             <div>
-              <p className="spn-eye"><i />Every sponsor is reviewed</p>
-              <h2>Built for developers,<br />sponsored by dev tools.</h2>
+              <p className="spn-eye"><i />Ask before you pay</p>
+              <h2>Built for developers,<br />open to every brand.</h2>
             </div>
             <div>
-              <p>We review every sponsor within 48 hours of payment. Git Wrapped is for developers, so we favour <b>developer tools, APIs, infrastructure and open-source projects</b>.</p>
-              <p>If a sponsor isn&apos;t a fit, we refund the payment <b>minus a 10% processing fee</b> and the slot opens again. Not sure if you qualify? Ask before you pay.</p>
+              <p>Any genuine product or brand is welcome. We don&apos;t accept <b>gambling, crypto schemes, adult content, or spammy or misleading links</b>.</p>
+              <p><b>Message us on X before you pay</b> and we&apos;ll confirm your slot is a fit. <b>All payments are final and non-refundable.</b></p>
               <a className="spn-ghost" href="https://x.com/abyvarghese2000" target="_blank" rel="noopener noreferrer">Ask on X · @abyvarghese2000</a>
             </div>
           </div>
