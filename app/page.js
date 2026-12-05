@@ -2,6 +2,7 @@ import Hero from '@/components/Hero';
 import Wall from '@/components/Wall';
 import Featured from '@/components/Featured';
 import HeadToHead from '@/components/HeadToHead';
+import GeoVisitors from '@/components/GeoVisitors';
 import Footer from '@/components/Footer';
 import Sponsors, { AnnouncementBar } from '@/components/Sponsors';
 
@@ -41,6 +42,7 @@ export default function Page() {
         <Wall />
         <Featured />
         <HeadToHead />
+        <GeoVisitors title="Visitors" />
       </main>
       <Footer />
     </>
