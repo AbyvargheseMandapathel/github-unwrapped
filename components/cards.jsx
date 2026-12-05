@@ -19,7 +19,7 @@ export const HEATS = [
 ];
 export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal'];
 
-export const avatar = (s) => `${s.user.avatarUrl}${s.user.avatarUrl.includes('?') ? '&' : '?'}s=160`;
+export const avatar = (s) => `/api/avatar?src=${encodeURIComponent(`${s.user.avatarUrl}${s.user.avatarUrl.includes('?') ? '&' : '?'}s=160`)}`;
 
 function Heat({ s, cols }) {
   const max = Math.max(1, ...s.calendar);

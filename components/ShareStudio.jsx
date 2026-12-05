@@ -197,7 +197,11 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       flash('Image saved');
       window.minilytics?.('goal', 'download_card', { from: 'studio', style: STYLES[style] });
-    } catch { flash('Could not create the image. Try again.'); }
+    } catch (e) {
+      const why = e?.message || e?.type || String(e);
+      flash(`Could not create the image (${why.slice(0, 60)}). Try again.`);
+      window.minilytics?.('goal', 'save_error', { why: why.slice(0, 120), ua: navigator.userAgent.slice(0, 120) });
+    }
     finally { setBusy(false); }
   }
 
