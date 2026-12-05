@@ -84,6 +84,7 @@ function Orbit({ s }) {
       </div>
       <p className="o-arch"><span>Archetype</span>{s.archetype.name}</p>
       {s.peakDay.date && <p className="o-note">● Peak day: {new Date(`${s.peakDay.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}, {s.peakDay.count} contributions</p>}
+      <p className="sc-cta">Get yours at <b>gitwrapped.site</b></p>
     </div>
   );
 }
@@ -115,6 +116,7 @@ function Album({ s }) {
         </ol>
         <div className="a-run"><span>Total runtime</span><b>{fmt(s.totals.contributions)} contributions</b></div>
         <div className="a-meta"><span>@{s.user.login}</span><span>{s.archetype.name}</span></div>
+        <p className="sc-cta">Get yours at <b>gitwrapped.site</b></p>
       </div>
     </div>
   );
@@ -145,7 +147,7 @@ function Receipt({ s }) {
         <i key={`a${i}`} style={{ height: `${Math.max(14, (m.count / maxM) * 100)}%` }} />,
         <i key={`b${i}`} style={{ height: `${Math.max(10, (m.count / maxM) * 70)}%` }} />,
       ])}</div>
-      <p className="r-foot">Jan ··········· Dec<br />Thank you for shipping</p>
+      <p className="r-foot">Jan ··········· Dec<br />Thank you for shipping<br />Get yours at gitwrapped.site</p>
       <span className="r-stamp">{s.archetype.name.replace(/^The /, '')}</span>
     </div>
   );
@@ -170,7 +172,7 @@ function Terminal({ s }) {
       <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <p className="t-arch">archetype <b>&quot;{s.archetype.name}&quot;</b></p>
       <Heat s={s} />
-      <p className="t-cmd t-end"><em>$</em> <span className="t-cur" /></p>
+      <p className="t-cmd t-end"><em>$</em> open gitwrapped.site <span className="t-ok"># get yours</span> <span className="t-cur" /></p>
     </div>
   );
 }
@@ -280,7 +282,7 @@ function Collage({ s }) {
       <MonthHeat s={s} />
 
       <footer className="cl-foot">
-        <span className="cl-site"><GhIcon />Git Wrapped</span>
+        <span className="cl-site"><GhIcon />Get yours · gitwrapped.site</span>
         <span className="cl-corner" style={{ clipPath: torn(23, 'tl', 8) }}><em>Wrapped<br />{s.year} ♛</em></span>
       </footer>
     </div>
@@ -324,7 +326,7 @@ function Zine({ s }) {
 
       <div className="zn-foot">
         <span className="zn-stamp">{s.archetype.name}</span>
-        <span>issue #{s.year} · git wrapped</span>
+        <span>issue #{s.year} · get yours at gitwrapped.site</span>
       </div>
     </div>
   );

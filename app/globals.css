@@ -383,6 +383,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .o-stats small { font: 500 2.8cqw var(--mono); color: #8A8A86; }
 .o-arch { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4cqw; font: 900 6.4cqw var(--hero); color: var(--acc); letter-spacing: -.02em; }
 .o-arch span { font: 600 2.8cqw var(--mono); color: #8A8A86; letter-spacing: 0; }
+.sc-cta { margin-top: 3cqw; font: 600 2.9cqw var(--mono); color: #8A8A86; letter-spacing: .02em; }
+.sc-cta b { color: var(--acc, #39D353); font-weight: 700; }
 .o-note { margin-top: 2.5cqw; font: 500 2.9cqw var(--mono); color: #8A8A86; }
 
 /* Album card */

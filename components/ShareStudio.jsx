@@ -55,7 +55,7 @@ const enc = encodeURIComponent;
 function ShareSheet({ s, url, onClose, onMore, flash }) {
   const [origin, setOrigin] = useState('');
   useEffect(() => setOrigin(location.origin), []);
-  const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}.`;
+  const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}. Get yours at gitwrapped.site`;
   const links = [
     ['X', `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`],
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`],
@@ -236,7 +236,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
     try {
       const blob = toBlob(await render());
       const file = new File([blob], fileName, { type: 'image/png' });
-      const text = `My ${s.year} in code`;
+      const text = `My ${s.year} in code. Get yours at gitwrapped.site`;
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text, url: shareUrl() });
       else await navigator.share({ text, url: shareUrl() });
       window.minilytics?.('goal', 'share_image', { from: 'studio' });
