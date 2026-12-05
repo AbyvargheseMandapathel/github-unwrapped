@@ -6,7 +6,7 @@ import { getBoard } from '@/lib/leaderboard';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'GitHub developer leaderboard',
+  title: `GitHub Wrapped ${new Date().getFullYear()} leaderboard`,
   description: 'The top developers of the year by Git Wrapped score: one number out of 100 for active days, streaks, contributions and collaboration.',
   alternates: { canonical: '/leaderboard' },
   openGraph: { title: 'Leaderboard · Git Wrapped', url: '/leaderboard' },

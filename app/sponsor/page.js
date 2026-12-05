@@ -8,7 +8,7 @@ import { dollars, publicSlots } from '@/lib/slots';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Sponsor',
+  title: { absolute: 'Sponsor Git Wrapped' },
   description: 'Eight story slides, one sponsor each. Put your dev tool in front of every developer who replays their year on GitHub.',
   alternates: { canonical: '/sponsor' },
   openGraph: { title: 'Sponsor Git Wrapped', url: '/sponsor' },
