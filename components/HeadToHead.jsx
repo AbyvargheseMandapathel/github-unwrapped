@@ -18,7 +18,6 @@ const ROUNDS = [
 const PRESETS = [
   ['torvalds', 'sindresorhus'],
   ['gaearon', 'yyx990803'],
-  ['antfu', 'karpathy'],
 ];
 
 const clean = (v) => v.trim().replace(/^@/, '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 39);

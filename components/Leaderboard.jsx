@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { SCORE_PARTS } from '@/lib/score';
-import { useWall } from './data';
 import { fmt } from './util';
 import LaserFlow from './LaserFlow';
 import ElectricBorder from './ElectricBorder';
@@ -132,73 +131,45 @@ function ScoredLeaderboard({ initial }) {
   );
 }
 
-const FALLBACK_LEADERS = [
-  { login: 'antfu', contributions: 4190, commits: 3580, streak: 94 },
-  { login: 'sindresorhus', contributions: 3420, commits: 2890, streak: 68 },
-  { login: 'yyx990803', contributions: 2960, commits: 2410, streak: 51 },
-  { login: 'torvalds', contributions: 2840, commits: 2610, streak: 42 },
-  { login: 'gaearon', contributions: 1680, commits: 1120, streak: 27 },
-  { login: 'karpathy', contributions: 1490, commits: 1320, streak: 24 },
-];
-
-const METRICS = [
-  { id: 'contributions', label: 'Contributions', unit: '' },
-  { id: 'commits', label: 'Commits', unit: '' },
-  { id: 'streak', label: 'Longest streak', unit: 'd' },
-];
-
 function WallLeaderboard({ full = false }) {
-  const wall = useWall();
   const boardRef = useRef(null);
-  const [metric, setMetric] = useState('contributions');
+  const [rows, setRows] = useState(null);
 
-  const raw = wall?.leaders?.length ? wall.leaders : FALLBACK_LEADERS;
-  const rows = [...raw].sort((a, b) => (b[metric] || 0) - (a[metric] || 0)).slice(0, full ? 10 : 6);
-  const maxVal = Math.max(1, ...rows.map((r) => r[metric] || 0));
+  // Same ranking as /leaderboard: the score out of 100, kept in a Redis sorted set (one cheap read, cached 10s).
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/leaderboard?year=${YEAR}`).then((r) => r.json())
+      .then((b) => alive && setRows((b.rows || []).slice(0, full ? 10 : 6)))
+      .catch(() => alive && setRows([]));
+    return () => { alive = false; };
+  }, [full]);
+
+  if (!rows?.length) return null;
 
   const card = (
     <div className="lb-card" ref={boardRef}>
       <div className="lb-bar">
         <span className="lb-btitle">TOP {rows.length} DEVELOPERS</span>
-        <div className="lb-tabs" role="tablist" aria-label="Sort leaderboard by">
-          {METRICS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              aria-selected={metric === m.id}
-              className={metric === m.id ? 'on' : ''}
-              onClick={() => setMetric(m.id)}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <ol className="lb-list">
-        {rows.map((u, i) => {
-          const val = u[metric] || 0;
-          const pct = Math.max(6, Math.round((val / maxVal) * 100));
-          const unit = METRICS.find((m) => m.id === metric)?.unit || '';
-          return (
-            <li key={u.login}>
-              <a href={`/?u=${encodeURIComponent(u.login)}&y=${YEAR}`}>
-                <span className={`lb-rank r${i + 1}`}>#{i + 1}</span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://github.com/${u.login}.png?size=72`} alt="" loading="lazy" />
-                <span className="lb-who">
-                  <b>@{u.login}</b>
-                  <small>{fmt(u.commits || 0)} commits · {u.streak || 0}d streak</small>
-                </span>
-                <span className="lb-meter" aria-hidden="true">
-                  <i style={{ width: `${pct}%` }} />
-                </span>
-                <strong className="lb-val">{fmt(val)}{unit}</strong>
-              </a>
-            </li>
-          );
-        })}
+        {rows.map((u, i) => (
+          <li key={u.login}>
+            <a href={`/u/${encodeURIComponent(u.login)}`}>
+              <span className={`lb-rank r${i + 1}`}>#{i + 1}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`https://github.com/${u.login}.png?size=72`} alt="" loading="lazy" />
+              <span className="lb-who">
+                <b>@{u.login}</b>
+                <small>{[u.archetype, u.lang].filter(Boolean).join(' · ')}</small>
+              </span>
+              <span className="lb-meter" aria-hidden="true">
+                <i style={{ width: `${Math.max(6, Math.round(u.score || 0))}%` }} />
+              </span>
+              <strong className="lb-val">{Math.round(u.score || 0)}<small>/100</small></strong>
+            </a>
+          </li>
+        ))}
       </ol>
     </div>
   );
