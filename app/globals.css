@@ -98,7 +98,7 @@ h1 { font: 900 clamp(56px, 7.6vw, 116px)/.92 var(--display); font-variation-sett
 .lw {
   --lime: #39D353; --hero: var(--font-hero), system-ui, sans-serif;
   position: relative; background: var(--s0); color: var(--tx); padding: 110px 0 96px; overflow: hidden;
-  border-block: 1px solid var(--ln);
+  border-block: 0;
 }
 .lw::before { content: ''; position: absolute; top: -200px; left: -120px; width: 520px; height: 420px; background: radial-gradient(closest-side, rgba(57,211,83,.16), transparent); pointer-events: none; }
 .lw::after { content: ''; position: absolute; bottom: -220px; left: 30%; width: 600px; height: 400px; background: radial-gradient(closest-side, rgba(167,110,255,.12), transparent); pointer-events: none; }
