@@ -1,6 +1,8 @@
 import Hero from '@/components/Hero';
 import Wall from '@/components/Wall';
 import Featured from '@/components/Featured';
+import LightTunnel from '@/components/LightTunnel';
+import OnlineNow from '@/components/OnlineNow';
 import HeadToHead from '@/components/HeadToHead';
 import Footer from '@/components/Footer';
 import Sponsors, { AnnouncementBar } from '@/components/Sponsors';
@@ -36,6 +38,18 @@ export default function Page() {
     <>
       {/* Announcement, hero and sponsors share the first screen */}
       <div className="fold">
+        {/* Animated background behind the hero and the sponsors */}
+        <LightTunnel
+          cableColor="#ffffff"
+          pulseColor="#ffffff"
+          cableCount={56}
+          pulseDensity={0.5}
+          flowDirection="inward"
+          mouseInteraction
+          clickSurge
+          opacity={0.45}
+          style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: -1 }}
+        />
         <AnnouncementBar />
         <Hero />
         <Sponsors />
@@ -45,6 +59,8 @@ export default function Page() {
         <Featured />
         <HeadToHead />
       </main>
+      {/* Live visitor count, pinned to the bottom-right corner */}
+      <OnlineNow className="online-float" />
       <Footer />
     </>
   );

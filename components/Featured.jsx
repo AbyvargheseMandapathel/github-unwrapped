@@ -1,22 +1,34 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ACCENTS, CARDS, STYLES } from './cards';
+import { ACCENTS, CARDS } from './cards';
 import { getMany } from './data';
 
 // Well-known developers with public activity. Each gets a different style and colour.
-const PROFILES = [
-  { login: 'torvalds', style: 'Collage', accent: 0 },
-  { login: 'sindresorhus', style: 'Album', accent: 3 },
-  { login: 'gaearon', style: 'Collage', accent: 3 },
-  { login: 'yyx990803', style: 'Receipt', accent: 1 },
-  { login: 'antfu', style: 'Zine', accent: 4 },
-  { login: 'karpathy', style: 'Orbit', accent: 2, home: false }, // only on /examples
-  { login: 'rauchg', style: 'Poster', accent: 0 },
+// Well-known developers with public activity. Only the card styles that render at the
+// same height are used here, so every row of the grid lines up.
+const HOME_PROFILES = [
+  { login: 'mrdoob', style: 'Sunset', accent: 0 },
+  { login: 'evanw', style: 'Bento', accent: 0 },
+  { login: 'torvalds', style: 'Shipped', accent: 0 },
+  { login: 'shadcn', style: 'Cyber', accent: 0 },
+  { login: 'Rich-Harris', style: 'Aurora', accent: 0 },
+  { login: 'jaredpalmer', style: 'Arcade', accent: 0 },
 ];
+// More well-known developers for the examples page, in the same equal-height styles.
+const EXTRA_PROFILES = [
+  { login: 'tj', style: 'Shipped', accent: 2 },
+  { login: 'gaearon', style: 'Bento', accent: 3 },
+  { login: 'sindresorhus', style: 'Sunset', accent: 1 },
+  { login: 'karpathy', style: 'Cyber', accent: 2 },
+  { login: 'yyx990803', style: 'Aurora', accent: 3 },
+  { login: 'antfu', style: 'Arcade', accent: 4 },
+];
+const ALL_PROFILES = [...HOME_PROFILES, ...EXTRA_PROFILES];
 const YEAR = new Date().getFullYear();
 
 export default function Featured({ all = false }) {
-  const [cards, setCards] = useState(() => PROFILES.map((p) => ({ ...p, s: null, failed: false })));
+  const profiles = all ? ALL_PROFILES : HOME_PROFILES;
+  const [cards, setCards] = useState(() => profiles.map((p) => ({ ...p, s: null, failed: false })));
   const KEY = `wrapped:featured:${YEAR}`;
 
   useEffect(() => {
@@ -24,34 +36,40 @@ export default function Featured({ all = false }) {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* ignore */ }
     if (saved?.data) setCards((cs) => cs.map((c) => (saved.data[c.login] ? { ...c, s: saved.data[c.login] } : c)));
-    if (saved && Date.now() - saved.at < 24 * 60 * 60 * 1000 && PROFILES.every((p) => saved.data?.[p.login])) return;
+    if (saved && Date.now() - saved.at < 24 * 60 * 60 * 1000 && profiles.every((p) => saved.data?.[p.login])) return;
 
-    // All six profiles in one request.
-    getMany(PROFILES.map((p) => p.login), YEAR)
+    // Fetch profiles in one batch request.
+    getMany(profiles.map((p) => p.login), YEAR)
       .then((r) => {
-        const data = {};
-        PROFILES.forEach((p) => { if (!(r[p.login] instanceof Error)) data[p.login] = r[p.login]; });
+        const data = { ...(saved?.data || {}) };
+        profiles.forEach((p) => { if (!(r[p.login] instanceof Error)) data[p.login] = r[p.login]; });
         try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* storage full */ }
         setCards((cs) => cs.map((c) => (data[c.login] ? { ...c, s: data[c.login], failed: false } : c.s ? c : { ...c, failed: true })));
       })
       .catch(() => setCards((cs) => cs.map((c) => (c.s ? c : { ...c, failed: true }))));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // On the home page the hero opens the story; elsewhere go to the home page with the shared-link URL.
-  const open = (login) => (all
-    ? (window.location.href = `/?u=${encodeURIComponent(login)}&y=${YEAR}`)
-    : window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login, year: YEAR, featured: true } })));
-  const visible = cards.filter((c) => !c.failed && (all || c.home !== false));
+  const open = (login) => {
+    if (all) {
+      window.location.href = `/?u=${encodeURIComponent(login)}&y=${YEAR}`;
+      return;
+    }
+    window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login, year: YEAR, featured: true } }));
+  };
+  const visible = cards.filter((c) => !c.failed);
 
   return (
-    <section className="fp" id="examples">
+    <section className={`fp ${all ? 'fp-page' : ''}`} id="examples">
       <div className="dx-wrap">
         <div className="fp-head">
           <div>
             <p className="fp-eyebrow"><i />Examples</p>
-            <h2 className="fp-h">{all ? 'All examples' : 'Featured profiles'}</h2>
+            <h2 className="fp-h">{all ? 'All templates' : 'Featured profiles'}</h2>
           </div>
-          <p className="fp-desc">Their {YEAR} cards in {STYLES.length} styles and {ACCENTS.length} colours, made from public GitHub data. Tap one to watch the full story.</p>
+          <div className="fp-meta">
+            <p className="fp-desc">Their {YEAR} cards in {profiles.length} styles, made from public GitHub data. Tap one to watch the full story.</p>
+            {!all && <a className="fp-all" href="/examples">View all →</a>}
+          </div>
         </div>
 
         <div className="fp-grid">
@@ -62,7 +80,9 @@ export default function Featured({ all = false }) {
               <button key={c.login} type="button" className="fp-item" style={{ '--acc': accent.c, '--d': `${i * 70}ms` }}
                 onClick={() => c.s && open(c.login)} disabled={!c.s} aria-label={`Watch @${c.login}'s ${YEAR} story`}>
                 <div className="fp-card">
-                  {c.s ? <Card s={c.s} /> : <div className="fp-skel" />}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {c.img ? <img className="fp-img" src={c.img} alt={`@${c.login}'s ${YEAR} card`} />
+                    : c.s ? <Card s={c.s} /> : <div className="fp-skel" />}
                 </div>
                 <div className="fp-cap">
                   <span className="fp-who">

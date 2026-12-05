@@ -52,7 +52,7 @@ function Compare({ a, b, mode, onClose }) {
 /* ---------- Share sheet ---------- */
 
 const enc = encodeURIComponent;
-function ShareSheet({ s, url, onClose, onMore, flash }) {
+function ShareSheet({ s, url, onClose, onMore, onStory, flash }) {
   const [origin, setOrigin] = useState('');
   useEffect(() => setOrigin(location.origin), []);
   const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}.${s.rank ? ` #${s.rank} on the leaderboard.` : ''} Get yours at gitwrapped.site`;
@@ -124,7 +124,8 @@ function ShareSheet({ s, url, onClose, onMore, flash }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="vs-card" src={svgUrl} alt={`${s.user.login}'s ${s.year} share card`} width={1200} height={630} />
         <div className="vs-acts sh-acts">
-          <button type="button" className="vs-btn main" onClick={shareImage}>Share image</button>
+          {onStory && <button type="button" className="vs-btn main" onClick={onStory}>Instagram Story</button>}
+          <button type="button" className={`vs-btn${onStory ? '' : ' main'}`} onClick={shareImage}>Share image</button>
           <button type="button" className="vs-btn" onClick={download}>Download PNG</button>
           <button type="button" className="vs-btn" onClick={() => copy(url, 'Link copied')}>Copy link</button>
         </div>
@@ -239,6 +240,56 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
     finally { setBusy(false); }
   }
 
+  // Instagram/WhatsApp/Snapchat stories are 1080x1920 (9:16). Every card style has its own
+  // shape, so the selected card is centred on a full story canvas, inside the safe zone
+  // (top and bottom ~250px stay clear of the app's own UI), with a footer link.
+  async function storyBlob() {
+    const img = new Image();
+    img.src = await render();
+    await img.decode();
+    const W = 1080, H = 1920;
+    const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const g = c.getContext('2d');
+    g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, W, H);
+    const glow = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H * 0.6);
+    glow.addColorStop(0, `${accent}55`); glow.addColorStop(1, 'transparent');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    const k = Math.min(920 / img.width, 1340 / img.height);
+    const w = img.width * k, h = img.height * k;
+    const x = (W - w) / 2, y = (H - h) / 2 - 30;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 60; g.shadowOffsetY = 24;
+    g.drawImage(img, x, y, w, h); g.restore();
+    g.fillStyle = '#fff'; g.textAlign = 'center';
+    g.font = '700 40px system-ui, -apple-system, Segoe UI, sans-serif';
+    g.fillText('Get yours at', W / 2, y + h + 90);
+    g.fillStyle = accent;
+    g.font = '800 52px system-ui, -apple-system, Segoe UI, sans-serif';
+    g.fillText('gitwrapped.site', W / 2, y + h + 150);
+    const b = await new Promise((r) => c.toBlob(r, 'image/png'));
+    if (!b) throw new Error('story render failed');
+    return b;
+  }
+
+  // Phones: hand the 9:16 image to the share sheet (pick Instagram → Story). Desktop: download it.
+  async function shareStory() {
+    setBusy(true);
+    try {
+      const blob = await storyBlob();
+      const file = new File([blob], fileName.replace('.png', '-story.png'), { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+      } else {
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        flash('Story image saved. Add it to your Instagram story from your photos.');
+      }
+      window.minilytics?.('goal', 'share_story', { style: STYLES[style] });
+    } catch (e) {
+      if (e?.name !== 'AbortError') flash('Could not create the story image. Try again.');
+    } finally { setBusy(false); }
+  }
+
   // Native share with the card image; used by the sheet's "More" button on phones.
   async function nativeShare() {
     setBusy(true);
@@ -308,6 +359,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
 
       <div className="st-actions">
         <button className="st-share" onClick={() => setSheet(true)} disabled={busy}>Share</button>
+        <button className="st-save" onClick={shareStory} disabled={busy}>Story</button>
         <button className="st-save" onClick={save} disabled={busy}>Save image</button>
       </div>
       <p className="st-note" role="status">{note}</p>
@@ -319,7 +371,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
         <a href="/leaderboard">🏆 {rank ? `#${rank} on the leaderboard` : 'Leaderboard'}</a>
       </div>
 
-      {sheet && <ShareSheet s={sr} url={shareUrl()} onClose={() => setSheet(false)} onMore={nativeShare} flash={flash} />}
+      {sheet && <ShareSheet s={sr} url={shareUrl()} onClose={() => setSheet(false)} onMore={nativeShare} onStory={shareStory} flash={flash} />}
 
       {portal && createPortal(
         <div className="st-arrows">

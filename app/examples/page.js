@@ -3,10 +3,10 @@ import Footer from '@/components/Footer';
 import Featured from '@/components/Featured';
 
 export const metadata = {
-  title: 'Examples · Git Wrapped',
-  description: 'Example Git Wrapped cards from well-known developers, in every card style.',
+  title: 'All templates · Git Wrapped',
+  description: 'Every Git Wrapped card template, made from public GitHub data of well-known developers.',
   alternates: { canonical: '/examples' },
-  openGraph: { title: 'Examples · Git Wrapped', url: '/examples' },
+  openGraph: { title: 'All templates · Git Wrapped', url: '/examples' },
 };
 
 const YEAR = new Date().getFullYear();
