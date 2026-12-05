@@ -1491,7 +1491,6 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .sp-word { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* /wall page rows and Poster card (PR #3) */
-.lw:not(.lw-page) { position: relative; overflow: hidden; isolation: isolate; }
 /* First screen: announcement + hero + sponsors fit in one viewport on desktop */
 @media (min-width: 1001px) and (min-height: 700px) {
   .fold { min-height: 100svh; display: flex; flex-direction: column; }
@@ -1516,12 +1515,6 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .fp-more a { display: inline-flex; padding: 12px 22px; border: 1px solid var(--ln2); border-radius: 999px; color: var(--tx); font-weight: 700; text-decoration: none; }
 .fp-more a:hover { border-color: var(--tx3); }
 .lw-num { color: var(--lime); font-variant-numeric: tabular-nums; }
-.lw-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(60% 70% at 20% 30%, rgba(168, 85, 247, .28), transparent 70%),
-    radial-gradient(55% 65% at 85% 75%, rgba(99, 102, 241, .24), transparent 70%),
-    linear-gradient(180deg, rgba(124, 58, 237, .10), rgba(57, 211, 83, .06)); }
-.lw:not(.lw-page) > .dx-wrap, .lw:not(.lw-page) > .lw-rail { position: relative; z-index: 1; }
 .lw.lw-page {
   padding-top: 40px;
   border-block: 0;
