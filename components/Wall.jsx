@@ -49,11 +49,6 @@ function CardModal({ u, onClose, onWatch }) {
 const FRAMES = ['#C4B5FD', '#F2E8DA', '#9CC9F5', '#39D353', '#2A2A2A', '#FF9ECF'];
 const TILTS = [-6, 4, -3, 5, -5, 3, -4, 6];
 const JUST_NOW = 2 * 60 * 1000;
-const EXISTING_PROFILES = ['torvalds', 'sindresorhus', 'gaearon', 'yyx990803', 'antfu', 'karpathy'].map((login) => ({
-  login,
-  avatarUrl: `https://github.com/${login}.png`,
-  year: YEAR,
-}));
 
 function ago(ts) {
   if (!ts) return '';
@@ -96,33 +91,24 @@ export default function Wall({ grid = false }) {
   const [open, setOpen] = useState(null);
   const close = useCallback(() => setOpen(null), []);
 
-  const count = data?.count ?? 0;
+  const live = data?.lastHour ?? 0; // wrapped in the last hour
   const latest = data?.latest ?? [];
   const pending = (data?.unwrapping ?? []).filter((p) => !latest.some((u) => u.login.toLowerCase() === p.login.toLowerCase() && Date.now() - u.at < 60000));
   const people = [...pending, ...latest];
   const moving = !grid; // marquee on home, alternating left/right rows on /wall
-  const gridPeople = people.length > 0 ? people : EXISTING_PROFILES;
-  const placeholders = grid ? 0 : Math.max(0, 8 - people.length);
+  const placeholders = Math.max(0, 8 - people.length);
 
-  const pill = data?.lastHour
-    ? <><b>{fmt(data.lastHour)}</b> {data.lastHour === 1 ? 'developer' : 'developers'} wrapped in the last hour</>
-    : count
-      ? <><b>{fmt(count)}</b> {count === 1 ? 'developer has' : 'developers have'} wrapped so far</>
-      : null;
-
-  const tiles = (grid ? gridPeople : people).map((u, i) => (
+  const tiles = people.map((u, i) => (
     <Tile key={`${u.login}-${u.pending ? 'p' : 'd'}`} u={u} i={i} onOpen={setOpen} />
   ));
-  if (!grid) {
-    for (let i = 0; i < placeholders; i++) {
-      tiles.push(<Placeholder key={`ph${i}`} i={people.length + i} />);
-    }
+  for (let i = 0; i < placeholders; i++) {
+    tiles.push(<Placeholder key={`ph${i}`} i={people.length + i} href={grid ? '/#u' : '#u'} />);
   }
 
   const rows = grid
     ? tiles.length <= 8
       ? [tiles, [...tiles].reverse()]
-      : Array.from({ length: Math.ceil(tiles.length / 8) }, (_, r) => tiles.slice(r * 8, r * 8 + 8))
+      : [tiles.slice(0, Math.ceil(tiles.length / 2)), tiles.slice(Math.ceil(tiles.length / 2))] // always two rows
     : [tiles];
 
   const activity = latest.slice(0, 10);
@@ -151,13 +137,12 @@ export default function Wall({ grid = false }) {
       <div className="dx-wrap lw-top">
         <div>
           <p className="lw-eyebrow"><i />Live wall</p>
-          <h2 className="lw-h">Developers<br />wrapping <span className="lw-live">live
+          <h2 className="lw-h">{live > 0 && <><span className="lw-num">{fmt(live)}</span> </>}{live > 0 ? (live === 1 ? 'developer' : 'developers') : 'Developers'}<br />wrapping <span className="lw-live">live
             <svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20c30-8 70-12 110-8 20 2 10 8-12 10 30-2 60-6 94-10" /></svg>
           </span></h2>
         </div>
         <p className="lw-desc">A real-time wall of developers looking back on their year in code. Click anyone to see their card.</p>
         <div className="lw-actions">
-          {pill && <span className="lw-pill"><i />{pill}</span>}
           {!grid && <a className="lw-all" href="/wall">View all →</a>}
         </div>
       </div>

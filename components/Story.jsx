@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import { Count, Grow, fmt } from './util';
 import ShareStudio from './ShareStudio';
 import { useStorySponsors } from './data';
+import { createStoryMusic } from './storyMusic';
+import { computeScore, SCORE_PARTS } from '@/lib/score';
 
 // Each slide has its own colour. The chrome (bars, avatar, close) follows `dark`.
 const PALETTES = {
@@ -89,6 +91,38 @@ function Heat({ s }) {
         <i key={i} data-l={c ? Math.min(4, Math.ceil((c / max) * 4)) : 0} style={{ animationDelay: `${Math.floor(i / 7) * 12}ms` }} />
       ))}
     </div>
+  );
+}
+
+/** Score out of 100 (computed here) and leaderboard rank (fetched; featured profiles have none). */
+function ScoreSlide({ s }) {
+  const { total, parts } = computeScore(s);
+  const [rank, setRank] = useState(undefined); // undefined = loading, null = not ranked
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/leaderboard?year=${s.year}&login=${encodeURIComponent(s.user.login)}`)
+      .then((r) => r.json())
+      .then((r) => { if (!off) setRank(r.me ? { rank: r.me.rank, count: r.count } : null); })
+      .catch(() => { if (!off) setRank(null); });
+    return () => { off = true; };
+  }, [s.year, s.user.login]);
+  const top = rank && rank.count > 1 ? Math.max(1, Math.ceil((rank.rank / rank.count) * 100)) : null;
+  return (
+    <>
+      <p className="sy-lead in">Your Git Wrapped score</p>
+      <Mega n={Math.round(total)} unit="/100" />
+      <div className="sy-chips in">
+        {rank === undefined && <span>Finding your rank…</span>}
+        {rank && <span>#{fmt(rank.rank)} of {fmt(rank.count)} on the leaderboard</span>}
+        {top && top <= 50 && <span>Top {top}%</span>}
+      </div>
+      <ul className="sy-score in">
+        {SCORE_PARTS.map((p) => (
+          <li key={p.key}><span>{p.label}</span><b>{Math.round(parts[p.key])}<small>/{p.max}</small></b></li>
+        ))}
+      </ul>
+      <p className="sy-hint in">Next: make your card →</p>
+    </>
   );
 }
 
@@ -205,7 +239,11 @@ function slides(s) {
         <span>{s.archetype.blurb}</span>
         <em>Certified</em>
       </div>
-      <p className="sy-hint in">Next: make your card →</p>
+      <p className="sy-hint in">Next: your score →</p>
+    </>],
+    ['lime', <>
+      <Eyebrow n={10}>The score</Eyebrow>
+      <ScoreSlide s={s} />
     </>],
     null, // final screen: ShareStudio
   ];
@@ -221,6 +259,8 @@ export default function Story({ stats, onClose }) {
   const sponsors = useStorySponsors();
   const closeRef = useRef(null);
   const press = useRef(null); // { x, y, t } of the current pointer press
+  const music = useRef(null);
+  const [muted, setMuted] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('story-muted') === '1');
   const go = useCallback((i) => setCur(Math.max(0, Math.min(i, last))), [last]);
 
   // Keyboard, scroll lock, focus, pause while the tab is hidden
@@ -242,8 +282,25 @@ export default function Story({ stats, onClose }) {
     };
   }, [last, onClose]);
 
+  // Original synthesized background track (no copyright). Opening the story is a tap, so browsers allow sound.
+  useEffect(() => {
+    music.current = createStoryMusic();
+    return () => { music.current?.close(); music.current = null; };
+  }, []);
+  useEffect(() => {
+    const sync = () => {
+      const m = music.current;
+      if (m) (muted || document.hidden ? m.pause() : m.play());
+    };
+    sync();
+    try { localStorage.setItem('story-muted', muted ? '1' : '0'); } catch {}
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [muted]);
+
   // Press and hold pauses; a quick tap moves (left third back, rest forward); a swipe moves too.
-  const down = (e) => { press.current = { x: e.clientX, y: e.clientY, t: Date.now() }; setPaused(true); };
+  // iOS Safari only unlocks audio inside a tap handler, so (re)start it on the first press too.
+  const down = (e) => { if (!muted && !document.hidden) music.current?.play(); press.current = { x: e.clientX, y: e.clientY, t: Date.now() }; setPaused(true); };
   const up = (e) => {
     const p = press.current; press.current = null; setPaused(false);
     if (!p) return;
@@ -276,6 +333,9 @@ export default function Story({ stats, onClose }) {
             <span className="sy-count">{String(cur + 1).padStart(2, '0')} / {String(last).padStart(2, '0')}</span>
             <button className="sy-pause" onClick={() => setPaused((v) => !v)} aria-label={paused ? 'Play' : 'Pause'}>
               {paused ? '▶' : '❚❚'}
+            </button>
+            <button className="sy-pause" onClick={() => { if (muted) music.current?.play(); setMuted((v) => !v); }} aria-label={muted ? 'Turn music on' : 'Mute music'}>
+              {muted ? '🔇' : '🔊'}
             </button>
             <button ref={closeRef} className="sy-x" onClick={onClose} aria-label="Close story">×</button>
           </div>

@@ -19,6 +19,12 @@ export const HEATS = [
 ];
 export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal', 'Poster', 'Shipped', 'Bento', 'Sunset', 'Cyber', 'Aurora', 'Arcade'];
 
+// Card call to action: the leaderboard rank when we know it, otherwise an invite.
+const rankText = (s) => (s.rank ? `#${fmt(s.rank)} on gitwrapped.site/leaderboard` : null);
+function Cta({ s }) {
+  return <p className="sc-cta">{s.rank ? <>#{fmt(s.rank)} on <b>gitwrapped.site/leaderboard</b></> : <>Get yours at <b>gitwrapped.site</b></>}</p>;
+}
+
 export const avatar = (s) => `/api/avatar?src=${encodeURIComponent(`${s.user.avatarUrl}${s.user.avatarUrl.includes('?') ? '&' : '?'}s=160`)}`;
 
 function Heat({ s, cols }) {
@@ -84,6 +90,7 @@ function Orbit({ s }) {
       </div>
       <p className="o-arch"><span>Archetype</span>{s.archetype.name}</p>
       {s.peakDay.date && <p className="o-note">● Peak day: {new Date(`${s.peakDay.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}, {s.peakDay.count} contributions</p>}
+      <Cta s={s} />
     </div>
   );
 }
@@ -115,6 +122,7 @@ function Album({ s }) {
         </ol>
         <div className="a-run"><span>Total runtime</span><b>{fmt(s.totals.contributions)} contributions</b></div>
         <div className="a-meta"><span>@{s.user.login}</span><span>{s.archetype.name}</span></div>
+        <Cta s={s} />
       </div>
     </div>
   );
@@ -145,7 +153,7 @@ function Receipt({ s }) {
         <i key={`a${i}`} style={{ height: `${Math.max(14, (m.count / maxM) * 100)}%` }} />,
         <i key={`b${i}`} style={{ height: `${Math.max(10, (m.count / maxM) * 70)}%` }} />,
       ])}</div>
-      <p className="r-foot">Jan ··········· Dec<br />Thank you for shipping</p>
+      <p className="r-foot">Jan ··········· Dec<br />Thank you for shipping<br />{rankText(s) || 'Get yours at gitwrapped.site'}</p>
       <span className="r-stamp">{s.archetype.name.replace(/^The /, '')}</span>
     </div>
   );
@@ -170,7 +178,7 @@ function Terminal({ s }) {
       <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <p className="t-arch">archetype <b>&quot;{s.archetype.name}&quot;</b></p>
       <Heat s={s} />
-      <p className="t-cmd t-end"><em>$</em> <span className="t-cur" /></p>
+      <p className="t-cmd t-end"><em>$</em> open gitwrapped.site{s.rank ? '/leaderboard' : ''} <span className="t-ok"># {s.rank ? `rank #${fmt(s.rank)}` : 'get yours'}</span> <span className="t-cur" /></p>
     </div>
   );
 }
@@ -280,7 +288,7 @@ function Collage({ s }) {
       <MonthHeat s={s} />
 
       <footer className="cl-foot">
-        <span className="cl-site"><GhIcon />Git Wrapped</span>
+        <span className="cl-site"><GhIcon />{s.rank ? `#${fmt(s.rank)} · gitwrapped.site/leaderboard` : 'Get yours · gitwrapped.site'}</span>
         <span className="cl-corner" style={{ clipPath: torn(23, 'tl', 8) }}><em>Wrapped<br />{s.year} ♛</em></span>
       </footer>
     </div>
@@ -324,7 +332,7 @@ function Zine({ s }) {
 
       <div className="zn-foot">
         <span className="zn-stamp">{s.archetype.name}</span>
-        <span>issue #{s.year} · git wrapped</span>
+        <span>issue #{s.year} · {rankText(s) || 'get yours at gitwrapped.site'}</span>
       </div>
     </div>
   );
@@ -335,7 +343,7 @@ function Poster({ s }) {
   const topRepo = s.topRepos?.[0];
   const langs = s.topLanguages.slice(0, 3);
   const fullMonth = FULL_MONTH[s.bestMonth] || s.bestMonth;
-  const repoLabel = topRepo ? (topRepo.owner ? `${topRepo.owner}/${topRepo.name}` : topRepo.name) : 'Private';
+  const repoLabel = topRepo ? topRepo.name : 'Private';
 
   return (
     <div className="sc sc-poster">
@@ -387,10 +395,10 @@ function Poster({ s }) {
       <div className="ps-r2">
         <div className="ps-box"><small>Active Days</small><b>{fmt(s.activeDays)}</b></div>
         <div className="ps-box"><small>Longest Streak</small><b>{s.streaks.longest.length} days</b></div>
-        <div className="ps-box ps-box-hi"><small>Current Streak</small><b>{s.streaks.current.length} days</b></div>
+        <div className="ps-box ps-box-hi"><small>Current Streak</small><b>{s.streaks.current} days</b></div>
         <div className="ps-box">
           <small>Peak Day</small>
-          <b>{s.peakDay.date || '–'}</b>
+          <b>{s.peakDay.date ? new Date(`${s.peakDay.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '–'}</b>
           {s.peakDay.date && <span>{fmt(s.peakDay.count)} contributions</span>}
         </div>
       </div>
@@ -430,7 +438,7 @@ function Poster({ s }) {
         <div className="ps-arch" style={{ clipPath: torn(23, 'tblr', 2.6) }}>
           <svg className="ps-crown" viewBox="0 0 40 28" aria-hidden="true"><path d="M4 24 2 8l10 8 8-12 8 12 10-8-2 16z" /></svg>
           <b>{s.archetype.name}</b>
-          <span>{s.archetype.line}</span>
+          <span>{s.archetype.blurb}</span>
         </div>
         <div className="ps-term" style={{ clipPath: torn(29, 'tblr', 2.4) }}>
           <code>$ git push</code>
@@ -438,6 +446,7 @@ function Poster({ s }) {
           <code>Done. <i /></code>
         </div>
       </div>
+      <Cta s={s} />
     </div>
   );
 }
@@ -481,8 +490,8 @@ function Shipped({ s }) {
 
       <div className="sp8-grid">
         <div className="sp8-box sp8-hi">
-          <small>🔥 STREAK</small>
-          <b>{s.streaks.longest.length} days</b>
+          <small>🏆 POWER LEVEL</small>
+          <b>{power}</b>
         </div>
         <div className="sp8-box">
           <small>★ STARS</small>
@@ -501,8 +510,8 @@ function Shipped({ s }) {
           <b>{topLang}</b>
         </div>
         <div className="sp8-box sp8-hi">
-          <small>🏆 POWER LEVEL</small>
-          <b>{power}</b>
+          <small>🔥 STREAK</small>
+          <b>{s.streaks.longest.length} days</b>
         </div>
       </div>
 

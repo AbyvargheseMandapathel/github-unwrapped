@@ -1,10 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import OnlineNow from './OnlineNow';
 import Story from './Story';
 import ThemeToggle from './ThemeToggle';
 import YearGrid from './YearGrid';
-import LightTunnel from './LightTunnel';
 import CurvedInput from './CurvedInput';
 import { getStats, refreshWall, useWall } from './data';
 import { fmt } from './util';
@@ -18,9 +16,6 @@ const GitHubIcon = (p) => (
     <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" />
   </svg>
 );
-const Bolt = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>;
-const Gift = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v9h14v-9M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z" /></svg>;
-const Share = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
 
 export default function Hero() {
   const [user, setUser] = useState('');
@@ -85,26 +80,16 @@ export default function Hero() {
 
   return (
     <div className="dx" id="top">
-      <LightTunnel
-        cableColor="#ffffff"
-        pulseColor="#ffffff"
-        cableCount={56}
-        pulseDensity={0.5}
-        flowDirection="inward"
-        mouseInteraction
-        clickSurge
-        opacity={0.45}
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: -1 }}
-      />
       <header className="dx-wrap dx-nav">
         <a className="dx-brand" href="/">
           <span className="dx-logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           Git Wrapped <small>{NOW}</small>
         </a>
         <nav className="dx-links">
-          <a href="#wall">Wall</a><a href="#examples">Examples</a>
+          <a href="#wall">Wall</a><a href="/leaderboard">Leaderboard</a><a href="#examples">Examples</a>
         </nav>
         <div className="dx-navr">
+          <a className="dx-ghbtn dx-lbbtn" href="/leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /></svg></a>
           <ThemeToggle />
           <a className="dx-ghbtn" href={REPO} target="_blank" rel="noopener noreferrer"><GitHubIcon />Star on GitHub</a>
         </div>
@@ -112,7 +97,6 @@ export default function Hero() {
 
       <section className="dx-wrap dx-hero">
         <div className="dx-copy">
-          <OnlineNow />
           <h1 className="dx-h1">
             Your {NOW}<br />
             <span className="dx-lime">dev <span className="dx-under">story.
@@ -162,12 +146,6 @@ export default function Hero() {
             </label>
           </div>
           <p className={`dx-msg ${msg.err ? 'err' : ''}`} role="status">{msg.text}</p>
-
-          <ul className="dx-feats">
-            <li><Bolt />Takes a few seconds</li>
-            <li><Gift />Free</li>
-            <li><Share />Shareable card</li>
-          </ul>
 
           {wall?.count > 0 && (
             <a className="dx-proof" href="#wall">

@@ -1,17 +1,22 @@
 import ThemeToggle from '@/components/ThemeToggle';
 import Footer from '@/components/Footer';
 import Leaderboard from '@/components/Leaderboard';
+import { getBoard } from '@/lib/leaderboard';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Leaderboard · Git Wrapped',
-  description: 'Top GitHub builders ranked by contributions, commits, and longest streak.',
+  title: `GitHub Wrapped ${new Date().getFullYear()} leaderboard`,
+  description: 'The top developers of the year by Git Wrapped score: one number out of 100 for active days, streaks, contributions and collaboration.',
   alternates: { canonical: '/leaderboard' },
   openGraph: { title: 'Leaderboard · Git Wrapped', url: '/leaderboard' },
 };
 
 const YEAR = new Date().getFullYear();
 
-export default function LeaderboardPage() {
+export default async function LeaderboardPage() {
+  let board = { year: YEAR, count: 0, rows: [], me: null };
+  try { board = await getBoard(YEAR); } catch (e) { console.error('Leaderboard read failed:', e.message); }
   return (
     <>
       <div className="dx" id="top">
@@ -25,17 +30,17 @@ export default function LeaderboardPage() {
             Git Wrapped <small>{YEAR}</small>
           </a>
           <nav className="dx-links">
-            <a href="/wall">Wall</a>
+            <a href="/wall">Live wall</a>
             <a href="/examples">Examples</a>
-            <a href="/sponsor">Sponsor</a>
+            <a href="/#compare">Head to head</a>
           </nav>
           <div className="dx-navr">
             <ThemeToggle />
-            <a className="dx-ghbtn" href="/"><span aria-hidden="true">←</span>Back to Wrapped</a>
+            <a className="dx-ghbtn" href="/"><span aria-hidden="true">←</span>Get your score</a>
           </div>
         </header>
         <main>
-          <Leaderboard full />
+          <Leaderboard initial={board} full />
         </main>
       </div>
       <Footer />

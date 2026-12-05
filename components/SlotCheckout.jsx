@@ -51,8 +51,8 @@ export default function SlotCheckout({ n, slide, price }) {
             <label>Best way to reach you <small>(work email, X, Discord or Telegram handle)</small><input required maxLength={120} value={f.contact} onChange={set('contact')} placeholder="@acme on X, or founder@acme.com" /></label>
             <div className="spn-policy">
               <b>Before you pay</b>
-              <p>Proceed only if you&apos;re sure your product is a <b>developer tool</b> (dev tools, APIs, infrastructure, open source). No gambling, crypto schemes, adult content, spammy or misleading links. We review every sponsor within 48 hours; if it isn&apos;t a fit, we refund the payment <b>minus a 10% processing fee</b> and the slot opens again. Not sure? <a href="https://x.com/abyvarghese2000" target="_blank" rel="noopener noreferrer">Ask on X first</a>.</p>
-              <label className="spn-agree"><input type="checkbox" required checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} /> I confirm this is a developer tool and agree to the review and 10% fee refund policy.</label>
+              <p>Any genuine product or brand is welcome. We don&apos;t accept <b>gambling, crypto schemes, adult content, or spammy or misleading links</b>. <b>Please message us on X before you pay</b> so we can confirm your product is a fit. <b>Payments are non-refundable</b>, so check with us first. <a href="https://x.com/abyvarghese2000" target="_blank" rel="noopener noreferrer">Ask on X →</a></p>
+              <label className="spn-agree"><input type="checkbox" required checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} /> I&apos;ve confirmed with Git Wrapped on X that my product is a fit, and I understand payments are non-refundable.</label>
             </div>
             <p className="spn-ferr" role="status">{err}</p>
             <button type="submit" className="spn-btn" data-ml-goal="pay_click" data-ml-goal-slot={n} data-ml-goal-price={String(price).replace(/[^0-9.]/g, '')} disabled={busy}>{busy ? 'Opening checkout…' : `Pay ${price} + tax`}</button>

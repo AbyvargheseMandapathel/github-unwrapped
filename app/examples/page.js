@@ -3,10 +3,10 @@ import Footer from '@/components/Footer';
 import Featured from '@/components/Featured';
 
 export const metadata = {
-  title: 'All Templates · Git Wrapped',
-  description: 'Explore all 13 Git Wrapped card templates with live public GitHub data.',
+  title: 'GitHub Wrapped card templates and examples',
+  description: 'See GitHub Wrapped cards for well-known developers like Linus Torvalds, Evan Wallace and Rich Harris, in every style. Make yours free from your public GitHub activity.',
   alternates: { canonical: '/examples' },
-  openGraph: { title: 'All Templates · Git Wrapped', url: '/examples' },
+  openGraph: { title: 'GitHub Wrapped card templates and examples · Git Wrapped', url: '/examples' },
 };
 
 const YEAR = new Date().getFullYear();
@@ -14,7 +14,7 @@ const YEAR = new Date().getFullYear();
 export default function ExamplesPage() {
   return (
     <>
-      <div className="dx" id="top" style={{ minHeight: 'auto' }}>
+      <div className="dx" id="top">
         <header className="dx-wrap dx-nav">
           <a className="dx-brand" href="/">
             <span className="dx-logo" aria-hidden="true">
@@ -25,7 +25,8 @@ export default function ExamplesPage() {
             Git Wrapped <small>{YEAR}</small>
           </a>
           <nav className="dx-links">
-            <a href="/wall">Wall</a>
+            <a href="/leaderboard">Leaderboard</a>
+            <a href="/wall">Live wall</a>
             <a href="/#compare">Head to head</a>
             <a href="/sponsor">Sponsor</a>
           </nav>
@@ -34,10 +35,10 @@ export default function ExamplesPage() {
             <a className="dx-ghbtn" href="/"><span aria-hidden="true">←</span>Back to Wrapped</a>
           </div>
         </header>
+        <main>
+          <Featured all />
+        </main>
       </div>
-      <main>
-        <Featured all />
-      </main>
       <Footer />
     </>
   );

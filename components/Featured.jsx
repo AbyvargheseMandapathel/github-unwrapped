@@ -1,25 +1,26 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ACCENTS, CARDS, STYLES } from './cards';
+import { ACCENTS, CARDS } from './cards';
 import { getMany } from './data';
 
-// Well-known developers with public activity. Each gets a different style and colour.
+// Well-known developers with public activity. Only the card styles that render at the
+// same height are used here, so every row of the grid lines up.
 const HOME_PROFILES = [
-  { login: 'torvalds', style: 'Collage', accent: 0 },
-  { login: 'antfu', style: 'Zine', accent: 4 },
-  { login: 'rauchg', style: 'Poster', accent: null },
-  { login: 'tj', style: 'Shipped', accent: null },
-  { login: 'evanw', style: 'Bento', accent: null },
-  { login: 'mrdoob', style: 'Sunset', accent: null },
-  { login: 'shadcn', style: 'Cyber', accent: null },
-  { login: 'Rich-Harris', style: 'Aurora', accent: null },
-  { login: 'jaredpalmer', style: 'Arcade', accent: null },
+  { login: 'mrdoob', style: 'Sunset', accent: 0 },
+  { login: 'evanw', style: 'Bento', accent: 0 },
+  { login: 'torvalds', style: 'Shipped', accent: 0 },
+  { login: 'shadcn', style: 'Cyber', accent: 0 },
+  { login: 'Rich-Harris', style: 'Aurora', accent: 0 },
+  { login: 'jaredpalmer', style: 'Arcade', accent: 0 },
 ];
+// More well-known developers for the examples page, in the same equal-height styles.
 const EXTRA_PROFILES = [
-  { login: 'sindresorhus', style: 'Album', accent: 3 },
-  { login: 'gaearon', style: 'Terminal', accent: 3 },
-  { login: 'yyx990803', style: 'Receipt', accent: 1 },
-  { login: 'karpathy', style: 'Orbit', accent: 2 },
+  { login: 'tj', style: 'Shipped', accent: 2 },
+  { login: 'gaearon', style: 'Bento', accent: 3 },
+  { login: 'sindresorhus', style: 'Sunset', accent: 1 },
+  { login: 'karpathy', style: 'Cyber', accent: 2 },
+  { login: 'yyx990803', style: 'Aurora', accent: 3 },
+  { login: 'antfu', style: 'Arcade', accent: 4 },
 ];
 const ALL_PROFILES = [...HOME_PROFILES, ...EXTRA_PROFILES];
 const YEAR = new Date().getFullYear();
@@ -65,8 +66,8 @@ export default function Featured({ all = false }) {
             <h2 className="fp-h">{all ? 'All templates' : 'Featured profiles'}</h2>
           </div>
           <div className="fp-meta">
-            <p className="fp-desc">Their {YEAR} cards in {STYLES.length} styles and {ACCENTS.length} colours, made from public GitHub data. Tap one to watch the full story.</p>
-            {!all && <a className="fp-all" href="/examples">View all {STYLES.length} →</a>}
+            <p className="fp-desc">Their {YEAR} cards in {profiles.length} styles, made from public GitHub data. Tap one to watch the full story.</p>
+            {!all && <a className="fp-all" href="/examples">View all →</a>}
           </div>
         </div>
 
@@ -78,12 +79,14 @@ export default function Featured({ all = false }) {
               <button key={c.login} type="button" className="fp-item" style={{ ...(accent ? { '--acc': accent.c } : {}), '--d': `${i * 70}ms` }}
                 onClick={() => c.s && open(c.login)} disabled={!c.s} aria-label={`Watch @${c.login}'s ${YEAR} story`}>
                 <div className="fp-card">
-                  {c.s ? <Card s={c.s} /> : <div className="fp-skel" />}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {c.img ? <img className="fp-img" src={c.img} alt={`@${c.login}'s ${YEAR} card`} />
+                    : c.s ? <Card s={c.s} /> : <div className="fp-skel" />}
                 </div>
                 <div className="fp-cap">
                   <span className="fp-who">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`https://github.com/${c.login}.png?size=56`} alt="" />
+                    <img src={`https://github.com/${c.login}.png?size=56`} alt="" width={38} height={38} loading="lazy" decoding="async" />
                     <span><b>@{c.login}</b><small>{c.style}{accent ? ` · ${accent.name}` : ''}</small></span>
                   </span>
                   <span className="fp-watch">Watch story</span>

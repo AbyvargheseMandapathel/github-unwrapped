@@ -1,4 +1,5 @@
 import { rateLimit } from '@/lib/guard';
+import { recordScore } from '@/lib/leaderboard';
 import { cacheHeaders, cachedStats, clearPending, errorResponse, markPending, parseQuery, recordUnwrap } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,7 @@ export async function GET(req) {
     const featured = new URL(req.url).searchParams.has('featured');
     if (!featured) markPending(username);
     const stats = await cachedStats(username, year);
-    if (!featured) await recordUnwrap(stats);
+    if (!featured) await Promise.all([recordUnwrap(stats), recordScore(stats)]);
     return Response.json(stats, { headers: cacheHeaders(year) });
   } catch (err) {
     return errorResponse(err);

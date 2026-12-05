@@ -4,7 +4,7 @@ import Wall from '@/components/Wall';
 import PrismaticBurst from '@/components/PrismaticBurst';
 
 export const metadata = {
-  title: 'Live Wall · Git Wrapped',
+  title: `Live Wall: developers unwrapping ${new Date().getFullYear()}`,
   description: 'A real-time wall of developers looking back on their year in code. Click anyone to see their card.',
   alternates: { canonical: '/wall' },
   openGraph: { title: 'Live Wall · Git Wrapped', url: '/wall' },
@@ -39,6 +39,7 @@ export default function WallPage() {
             Git Wrapped <small>{YEAR}</small>
           </a>
           <nav className="dx-links">
+            <a href="/leaderboard">Leaderboard</a>
             <a href="/#examples">Examples</a>
             <a href="/#compare">Head to head</a>
             <a href="/sponsor">Sponsor</a>

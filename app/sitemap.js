@@ -26,6 +26,9 @@ export default async function sitemap() {
   const pages = [
     { url: `${site}/`, lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: `${site}/sponsor`, lastModified: now, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${site}/leaderboard`, lastModified: now, changeFrequency: 'hourly', priority: 0.8 },
+    { url: `${site}/wall`, lastModified: now, changeFrequency: 'hourly', priority: 0.6 },
+    { url: `${site}/examples`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
   ];
   try {
     for (const p of await profiles()) {

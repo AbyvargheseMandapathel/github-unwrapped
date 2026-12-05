@@ -7,37 +7,63 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
 export default async function Footer() {
   const SPONSORS = await liveSponsors();
   return (
-    <footer className="ft ftm">
+    <footer className="ft fx">
       <div className="dx-wrap">
-        <div className="ftm-top">
-          <a className="ft-logo" href="/"><span><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Git Wrapped</a>
-          <nav className="ftm-links" aria-label="Footer">
-            <a href="/#wall">Wall</a>
-            <a href="/#examples">Examples</a>
-            <a href="/#compare">Head to head</a>
-            <a href="/sponsor">Sponsor</a>
-            <a href={REPO} {...ext}>GitHub</a>
-            <a href={`${REPO}/issues/new?labels=bug&title=Bug%3A%20`} {...ext}>Report a bug</a>
-          </nav>
-        </div>
-
-        <div className="ft-band" id="sponsor">
-          <span className="ft-band-label">Sponsored by</span>
-          <div className="ft-band-logos">
-            {SPONSORS.length === 0 && <a href="/sponsor" className="ft-band-empty">Your brand here</a>}
-            {SPONSORS.map((sp) => (
-              <a key={sp.n} href={sp.url} target="_blank" rel="noopener noreferrer sponsored" title={sp.name}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {sp.logo ? <img src={sp.logo} alt={sp.name} /> : sp.name}
-              </a>
-            ))}
+        <div className="fx-main">
+          <div className="fx-brand">
+            <a className="ft-logo" href="/"><span><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Git Wrapped</a>
+            <p className="fx-tag">Your year on GitHub, wrapped into a story and a card worth sharing. Free and open source.</p>
+            <a className="fx-star" href={REPO} {...ext}>★ Star on GitHub</a>
           </div>
-          <a className="ft-band-cta" href="/sponsor" data-ml-goal="sponsor_cta">Become a sponsor →</a>
+
+          <nav className="fx-cols" aria-label="Footer">
+            <div className="fx-col">
+              <h3>Explore</h3>
+              <a href="/#wall">Live wall</a>
+              <a href="/leaderboard">Leaderboard</a>
+              <a href="/examples">Examples</a>
+              <a href="/#compare">Head to head</a>
+            </div>
+            <div className="fx-col">
+              <h3>Project</h3>
+              <a href="/sponsor">Sponsor</a>
+              <a href={REPO} {...ext}>GitHub</a>
+              <a href={`${REPO}/issues/new?labels=bug&title=Bug%3A%20`} {...ext}>Report a bug</a>
+            </div>
+            <div className="fx-col">
+              <h3>Past years</h3>
+              <a href={`/?y=${YEAR - 1}`}>{YEAR - 1} Wrapped</a>
+              <a href={`/?y=${YEAR - 2}`}>{YEAR - 2} Wrapped</a>
+            </div>
+          </nav>
+
         </div>
 
-        <div className="ft-bottom">
+        {/* Moving sponsor strip; with no sponsors yet it invites one. Repeated so the loop is seamless. */}
+        <div className="fx-band" id="sponsor">
+          <span className="fx-band-label">Sponsored by</span>
+          <div className="fx-band-view">
+            <div className="fx-band-track">
+              {[0, 1].map((copy) => (
+                <div className="fx-band-set" key={copy} aria-hidden={copy === 1 || undefined}>
+                  {(SPONSORS.length ? [...SPONSORS, ...SPONSORS, ...SPONSORS] : [0, 1, 2, 3, 4, 5]).map((sp, i) => (sp?.url ? (
+                    <a key={i} href={sp.url} target="_blank" rel="noopener noreferrer sponsored" title={sp.name} tabIndex={copy ? -1 : undefined}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {sp.logo ? <img src={sp.logo} alt={sp.name} /> : sp.name}
+                    </a>
+                  ) : (
+                    <a key={i} href="/sponsor" className="fx-band-empty" tabIndex={copy ? -1 : undefined}>Your brand here</a>
+                  )))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <a className="fx-band-cta" href="/sponsor" data-ml-goal="sponsor_cta">Become a sponsor →</a>
+        </div>
+
+        <div className="fx-bottom">
           <span>© {YEAR} Git Wrapped · Not affiliated with GitHub.</span>
-          <span className="ftm-eds"><a href={`/?y=${YEAR - 1}`}>{YEAR - 1}</a> · <a href={`/?y=${YEAR - 2}`}>{YEAR - 2}</a> · <a href="#top">Top ↑</a></span>
+          <a href="#top">Back to top ↑</a>
         </div>
       </div>
     </footer>
