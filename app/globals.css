@@ -1500,7 +1500,17 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   .fold .sp { padding: 18px 0 22px; }
   .fold .sp-intro { font-size: 14px; line-height: 1.5; }
   .fold .sp-grid { margin-top: 14px; }
-  .fold .sp-cell { height: 56px; }
+  .fold .sp-cell { height: 52px; padding-inline: 10px; }
+  .fold .sp-grid { grid-template-columns: repeat(8, 1fr); }
+  /* shrink the hero with the window height so everything fits */
+  .fold .dx-nav { padding: 14px 0; }
+  .fold .dx-hero { padding-top: 0; }
+  .fold .dx-h1 { font-size: clamp(48px, min(7.2vw, 10vh), 112px); }
+  .fold .dx-lede { margin-top: 2.2vh; font-size: 18px; }
+  .fold .dx-search { margin-top: 2.6vh; }
+  .fold .dx-msg { margin-top: 6px; }
+  .fold .dx-proof { margin-top: 1.6vh; padding-top: 1.6vh; }
+  .fold .yg { padding: 22px; }
 }
 .fp-more { margin-top: 36px; text-align: center; }
 .fp-more a { display: inline-flex; padding: 12px 22px; border: 1px solid var(--ln2); border-radius: 999px; color: var(--tx); font-weight: 700; text-decoration: none; }
