@@ -92,6 +92,10 @@ export default function Wall({ grid = false }) {
   const close = useCallback(() => setOpen(null), []);
 
   const live = data?.lastHour ?? 0; // wrapped in the last hour
+  const total = data?.count ?? 0; // everyone who has ever wrapped
+  // Last hour's count when there is one, otherwise everyone so far.
+  const n = live > 0 ? live : total;
+  const [lead, tail] = live > 0 ? ['wrapped in the ', 'last hour'] : total > 0 ? ['', 'wrapped'] : ['wrapping ', 'live'];
   const latest = data?.latest ?? [];
   const pending = (data?.unwrapping ?? []).filter((p) => !latest.some((u) => u.login.toLowerCase() === p.login.toLowerCase() && Date.now() - u.at < 60000));
   const people = [...pending, ...latest];
@@ -137,7 +141,7 @@ export default function Wall({ grid = false }) {
       <div className="dx-wrap lw-top">
         <div>
           <p className="lw-eyebrow"><i />Live wall</p>
-          <h2 className="lw-h">{live > 0 && <><span className="lw-num">{fmt(live)}</span> </>}{live > 0 ? (live === 1 ? 'developer' : 'developers') : 'Developers'}<br />wrapping <span className="lw-live">live
+          <h2 className="lw-h">{n > 0 && <><span className="lw-num">{fmt(n)}</span> </>}{n === 1 ? 'developer' : n > 0 ? 'developers' : 'Developers'}<br />{lead}<span className="lw-live">{tail}
             <svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20c30-8 70-12 110-8 20 2 10 8-12 10 30-2 60-6 94-10" /></svg>
           </span></h2>
         </div>
