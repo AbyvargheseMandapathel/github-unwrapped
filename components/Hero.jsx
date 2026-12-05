@@ -4,7 +4,6 @@ import OnlineNow from './OnlineNow';
 import Story from './Story';
 import ThemeToggle from './ThemeToggle';
 import YearGrid from './YearGrid';
-import LightTunnel from './LightTunnel';
 import CurvedInput from './CurvedInput';
 import { getStats, refreshWall, useWall } from './data';
 import { fmt } from './util';
@@ -82,17 +81,6 @@ export default function Hero() {
 
   return (
     <div className="dx" id="top">
-      <LightTunnel
-        cableColor="#ffffff"
-        pulseColor="#ffffff"
-        cableCount={56}
-        pulseDensity={0.5}
-        flowDirection="inward"
-        mouseInteraction
-        clickSurge
-        opacity={0.45}
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: -1 }}
-      />
       <header className="dx-wrap dx-nav">
         <a className="dx-brand" href="/">
           <span className="dx-logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>

@@ -3200,3 +3200,17 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
     padding-top: 36px;
   }
 }
+/* First screen with the curved search: year pill beside the input so the hero stays short */
+@media (min-width: 1001px) and (min-height: 700px) {
+  .fold .dx-curved-wrap { flex-direction: row; align-items: center; gap: 16px; max-width: 740px; margin-top: 2.4vh; }
+  .fold .dx-curved-wrap .curved-input { flex: 1; min-width: 0; }
+  .fold .dx-year-pill { flex: none; }
+  .fold .dx-h1 { font-size: clamp(48px, min(7.2vw, 9.2vh), 112px); }
+  .fold .dx-copy { padding-top: 2.5vh; }
+  .fold .dx-proof { margin-top: 2vh; min-height: 52px; }
+}
+/* One animated background (LightTunnel) behind the hero and the sponsor section */
+.fold { position: relative; isolation: isolate; background: var(--s0); overflow: hidden; }
+.fold > .dx, .fold > .sp { background: transparent; }
+.fold > .sp .sp-cell { background: color-mix(in srgb, var(--s0) 72%, transparent); backdrop-filter: blur(6px); }
+.fold > .sp .sp-cell:hover { background: color-mix(in srgb, var(--s1) 85%, transparent); }
