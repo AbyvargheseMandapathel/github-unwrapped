@@ -443,7 +443,7 @@ h1 {
   color: var(--tx);
   padding: 110px 0 96px;
   overflow: hidden;
-  border-block: 1px solid var(--ln);
+  border-block: 0;
 }
 
 .lw.lw-page {

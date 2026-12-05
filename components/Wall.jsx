@@ -4,6 +4,7 @@ import { fmt } from './util';
 import { getStats, useWall } from './data';
 import { CARDS } from './cards';
 import Fit from './Fit';
+import Grainient from './Grainient';
 
 const YEAR = new Date().getFullYear();
 
@@ -129,6 +130,24 @@ export default function Wall({ grid = false }) {
 
   return (
     <section className={`lw ${grid ? 'lw-page' : ''}`} id="wall">
+      {!grid && (
+        <Grainient
+          colors={['#0B0D0C', '#0D1E14', '#144225', '#217840', '#39D353']}
+          angle={55}
+          flow={0.8}
+          silk={0.35}
+          grainAmount={0.08}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 0,
+            opacity: 0.5,
+            maskImage: 'linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent)',
+          }}
+        />
+      )}
       <div className="dx-wrap lw-top">
         <div>
           <p className="lw-eyebrow"><i />Live wall</p>
