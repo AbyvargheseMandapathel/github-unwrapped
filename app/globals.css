@@ -3214,3 +3214,16 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .fold > .dx, .fold > .sp { background: transparent; }
 .fold > .sp .sp-cell { background: color-mix(in srgb, var(--s0) 72%, transparent); backdrop-filter: blur(6px); }
 .fold > .sp .sp-cell:hover { background: color-mix(in srgb, var(--s1) 85%, transparent); }
+/* Hero centred on phones and tablets (single column) */
+@media (max-width: 1000px) {
+  .dx-copy { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .dx-lede { margin-inline: auto; }
+  .dx-curved-wrap { align-items: center; margin-inline: auto; }
+  .dx-proof { justify-content: center; justify-items: center; text-align: center; }
+}
+@media (max-width: 480px) {
+  /* stacked: faces on top, text, then link — all centred */
+  .dx-proof { grid-template-columns: 1fr; }
+  .dx-proof .dx-faces { grid-row: auto; justify-self: center; }
+  .dx-proof-link { grid-column: 1; justify-self: center; }
+}
