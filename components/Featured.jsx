@@ -7,13 +7,13 @@ import { getMany } from './data';
 const HOME_PROFILES = [
   { login: 'torvalds', style: 'Collage', accent: 0 },
   { login: 'antfu', style: 'Zine', accent: 4 },
-  { login: 'rauchg', style: 'Poster', accent: 0 },
-  { login: 'tj', style: 'Shipped', accent: 0 },
-  { login: 'evanw', style: 'Bento', accent: 0 },
-  { login: 'mrdoob', style: 'Sunset', accent: 0 },
-  { login: 'shadcn', style: 'Cyber', accent: 0 },
-  { login: 'Rich-Harris', style: 'Aurora', accent: 0 },
-  { login: 'jaredpalmer', style: 'Arcade', accent: 0 },
+  { login: 'rauchg', style: 'Poster', accent: null },
+  { login: 'tj', style: 'Shipped', accent: null },
+  { login: 'evanw', style: 'Bento', accent: null },
+  { login: 'mrdoob', style: 'Sunset', accent: null },
+  { login: 'shadcn', style: 'Cyber', accent: null },
+  { login: 'Rich-Harris', style: 'Aurora', accent: null },
+  { login: 'jaredpalmer', style: 'Arcade', accent: null },
 ];
 const EXTRA_PROFILES = [
   { login: 'sindresorhus', style: 'Album', accent: 3 },
@@ -73,9 +73,9 @@ export default function Featured({ all = false }) {
         <div className="fp-grid">
           {visible.map((c, i) => {
             const Card = CARDS[c.style];
-            const accent = ACCENTS[c.accent];
+            const accent = c.accent != null ? ACCENTS[c.accent] : null;
             return (
-              <button key={c.login} type="button" className="fp-item" style={{ '--acc': accent.c, '--d': `${i * 70}ms` }}
+              <button key={c.login} type="button" className="fp-item" style={{ ...(accent ? { '--acc': accent.c } : {}), '--d': `${i * 70}ms` }}
                 onClick={() => c.s && open(c.login)} disabled={!c.s} aria-label={`Watch @${c.login}'s ${YEAR} story`}>
                 <div className="fp-card">
                   {c.s ? <Card s={c.s} /> : <div className="fp-skel" />}
@@ -84,7 +84,7 @@ export default function Featured({ all = false }) {
                   <span className="fp-who">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`https://github.com/${c.login}.png?size=56`} alt="" />
-                    <span><b>@{c.login}</b><small>{c.style} · {accent.name}</small></span>
+                    <span><b>@{c.login}</b><small>{c.style}{accent ? ` · ${accent.name}` : ''}</small></span>
                   </span>
                   <span className="fp-watch">Watch story</span>
                 </div>
