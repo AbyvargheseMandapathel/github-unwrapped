@@ -98,13 +98,13 @@ export default function Hero() {
       <section className="dx-wrap dx-hero">
         <div className="dx-copy">
           <h1 className="dx-h1">
-            Your {NOW}<br />
+            Your {year}<br />
             <span className="dx-lime">dev <span className="dx-under">story.
               <svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 26c40-10 90-16 150-14s100 6 142 2M20 34c60-8 130-10 200-6" /></svg>
             </span></span>
           </h1>
 
-          <p className="dx-lede">Turn your GitHub activity into a shareable {NOW} recap: commits, streaks, languages, projects and the kind of developer you were.</p>
+          <p className="dx-lede">Turn your GitHub activity into a shareable {year} recap: commits, streaks, languages, projects and the kind of developer you were.</p>
 
           <div className="dx-curved-wrap">
             <CurvedInput
@@ -161,7 +161,7 @@ export default function Hero() {
           )}
         </div>
 
-        <YearGrid year={NOW} />
+        <YearGrid year={year} />
       </section>
 
       {stats && <Story stats={stats} onClose={close} />}
