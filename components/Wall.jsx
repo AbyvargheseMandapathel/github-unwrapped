@@ -107,7 +107,7 @@ export default function Wall({ grid = false }) {
   const rows = grid
     ? tiles.length <= 8
       ? [tiles, [...tiles].reverse()]
-      : Array.from({ length: Math.ceil(tiles.length / 8) }, (_, r) => tiles.slice(r * 8, r * 8 + 8))
+      : [tiles.slice(0, Math.ceil(tiles.length / 2)), tiles.slice(Math.ceil(tiles.length / 2))] // always two rows
     : [tiles];
 
   const activity = latest.slice(0, 10);

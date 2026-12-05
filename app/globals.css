@@ -1954,3 +1954,12 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   vertical-align: middle;
   background: var(--acc, #39D353);
 }
+
+/* /wall: header, two rows and the activity bar fit in one screen */
+.lw.lw-page { padding-top: 8px; padding-bottom: 20px; }
+.lw-page .lw-h { font-size: clamp(36px, min(5vw, 7.5vh), 76px); margin-top: 8px; }
+.lw-page .lw-desc { font-size: 17px; }
+.lw-page .lw-rows { margin-top: 2vh; gap: 0; }
+.lw-page .lw-rows .lw-rail { padding: 1.4vh 0 1.8vh; }
+.lw-page .lw-tile { width: clamp(92px, 15vh, 150px); }
+.lw-page .lw-act, .lw-page .lw-rows + .dx-wrap { margin-top: 1vh; }
