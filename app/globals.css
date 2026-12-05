@@ -2638,7 +2638,12 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   background: #fff7ef;
 }
 .sn-stats div {
-  padding: 2.4cqw 2cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  padding: 3cqw 2cqw;
   text-align: center;
   border-right: .5cqw solid #1a0f0a;
 }
@@ -2651,7 +2656,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   letter-spacing: -.03em;
 }
 .sn-stats small {
-  font: 700 2cqw var(--mono);
+  display: block;
+  font: 700 2cqw/1 var(--mono);
 }
 .sn-lab {
   display: block;
@@ -3232,3 +3238,23 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   .fold > .sp { position: relative; z-index: 1; background: var(--s0); }
   .fold > .sp .sp-cell { background: var(--s0); backdrop-filter: none; }
 }
+/* Phones/tablets: size the light tunnel to the hero only, so its vanishing point sits
+   in the middle of the hero instead of halfway down hero + sponsors */
+@media (max-width: 1000px) {
+  .fold { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .fold > .light-tunnel-container { grid-column: 1; grid-row: 1 / 3; }
+  .fold > .dx { grid-row: 2; }
+  .fold > .sp { grid-row: 3; }
+}
+/* Featured: every column the same height, captions lined up along one row */
+.fp-grid { align-items: stretch; }
+.fp-item, .fp-item:nth-child(3n+2), .fp-item:nth-child(even) { margin-top: 0; }
+.fp-item { display: flex; flex-direction: column; }
+.fp-cap { margin-top: auto; padding-top: 22px; }
+/* Featured: a fixed SVG card, drawn at the same 900x1290 shape as the live cards beside it */
+.fp-card:has(.fp-img) { border-radius: 0; background: none; }
+.fp-who { min-width: 0; }
+.fp-who > span { min-width: 0; }
+.fp-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-watch { flex: none; }
+.fp-img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 1290; }

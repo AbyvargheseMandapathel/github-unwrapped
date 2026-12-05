@@ -490,8 +490,8 @@ function Shipped({ s }) {
 
       <div className="sp8-grid">
         <div className="sp8-box sp8-hi">
-          <small>🔥 STREAK</small>
-          <b>{s.streaks.longest.length} days</b>
+          <small>🏆 POWER LEVEL</small>
+          <b>{power}</b>
         </div>
         <div className="sp8-box">
           <small>★ STARS</small>
@@ -510,8 +510,8 @@ function Shipped({ s }) {
           <b>{topLang}</b>
         </div>
         <div className="sp8-box sp8-hi">
-          <small>🏆 POWER LEVEL</small>
-          <b>{power}</b>
+          <small>🔥 STREAK</small>
+          <b>{s.streaks.longest.length} days</b>
         </div>
       </div>
 
