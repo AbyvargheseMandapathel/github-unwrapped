@@ -126,7 +126,7 @@ export default function Wall({ grid = false }) {
         <PrismaticBurst
           colors={['#A855F7', '#7C3AED', '#6366F1']}
           animationType="rotate3d"
-          intensity={2}
+          intensity={3}
           speed={0.5}
           zoom={1}
           rayWidth={1}
@@ -137,6 +137,7 @@ export default function Wall({ grid = false }) {
           style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}
         />
       )}
+      {!grid && <div className="lw-glow" aria-hidden="true" />}
       <div className="dx-wrap lw-top">
         <div>
           <p className="lw-eyebrow"><i />Live wall</p>
