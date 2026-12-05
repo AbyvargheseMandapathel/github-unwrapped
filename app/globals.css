@@ -1509,7 +1509,12 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   .fold .dx-search { margin-top: 2.6vh; }
   .fold .dx-msg { margin-top: 6px; }
   .fold .dx-proof { margin-top: 1.6vh; padding-top: 1.6vh; }
-  .fold .yg { padding: 22px; }
+  .fold .yg { padding: 22px; align-self: center; }
+  /* Share the spare height: above the heading, and evenly above and below the "N developers" line */
+  .fold .dx-hero { align-items: stretch; }
+  .fold .dx-copy { display: flex; flex-direction: column; }
+  .fold .dx-copy > :first-child { margin-top: auto; }
+  .fold .dx-proof { margin-block: auto; align-self: flex-start; }
 }
 .fp-more { margin-top: 36px; text-align: center; }
 .fp-more a { display: inline-flex; padding: 12px 22px; border: 1px solid var(--ln2); border-radius: 999px; color: var(--tx); font-weight: 700; text-decoration: none; }
