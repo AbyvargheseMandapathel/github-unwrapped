@@ -8,7 +8,7 @@ import Fit from './Fit';
 const YEAR = new Date().getFullYear();
 
 /** Pop-up with one person's summary card, opened from a wall tile. */
-function CardModal({ u, onClose }) {
+function CardModal({ u, onClose, onWatch }) {
   const [state, setState] = useState({ s: null, err: '' });
   const year = u.year || YEAR;
   useEffect(() => {
@@ -25,7 +25,8 @@ function CardModal({ u, onClose }) {
 
   const watch = () => {
     onClose();
-    window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login: u.login, year, featured: true } }));
+    if (onWatch) onWatch(u.login, year);
+    else window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login: u.login, year, featured: true } }));
   };
   const Card = CARDS.Collage;
   return (
@@ -47,6 +48,11 @@ function CardModal({ u, onClose }) {
 const FRAMES = ['#C4B5FD', '#F2E8DA', '#9CC9F5', '#39D353', '#2A2A2A', '#FF9ECF'];
 const TILTS = [-6, 4, -3, 5, -5, 3, -4, 6];
 const JUST_NOW = 2 * 60 * 1000;
+const EXISTING_PROFILES = ['torvalds', 'sindresorhus', 'gaearon', 'yyx990803', 'antfu', 'karpathy'].map((login) => ({
+  login,
+  avatarUrl: `https://github.com/${login}.png`,
+  year: YEAR,
+}));
 
 function ago(ts) {
   if (!ts) return '';
@@ -75,16 +81,16 @@ function Tile({ u, i, onOpen }) {
   );
 }
 
-function Placeholder({ i }) {
+function Placeholder({ i, href = '#u' }) {
   return (
-    <a className="lw-tile lw-ph" href="#u" style={{ '--tilt': `${TILTS[i % TILTS.length]}deg` }}>
+    <a className="lw-tile lw-ph" href={href} style={{ '--tilt': `${TILTS[i % TILTS.length]}deg` }}>
       <span className="lw-img"><b>?</b></span>
       <span className="lw-chip">This could be you</span>
     </a>
   );
 }
 
-export default function Wall() {
+export default function Wall({ grid = false }) {
   const data = useWall();
   const [open, setOpen] = useState(null);
   const close = useCallback(() => setOpen(null), []);
@@ -93,24 +99,36 @@ export default function Wall() {
   const latest = data?.latest ?? [];
   const pending = (data?.unwrapping ?? []).filter((p) => !latest.some((u) => u.login.toLowerCase() === p.login.toLowerCase() && Date.now() - u.at < 60000));
   const people = [...pending, ...latest];
-  const moving = true; // always scroll; placeholders pad short lists
-  const placeholders = Math.max(0, 8 - people.length);
+  const moving = !grid; // marquee on home, alternating left/right rows on /wall
+  const gridPeople = people.length > 0 ? people : EXISTING_PROFILES;
+  const placeholders = grid ? 0 : Math.max(0, 8 - people.length);
 
   const pill = data?.lastHour
     ? <><b>{fmt(data.lastHour)}</b> {data.lastHour === 1 ? 'developer' : 'developers'} wrapped in the last hour</>
     : count
       ? <><b>{fmt(count)}</b> {count === 1 ? 'developer has' : 'developers have'} wrapped so far</>
-      : <>Waiting for the first developer</>;
+      : null;
 
-  const tiles = [
-    ...people.map((u, i) => <Tile key={`${u.login}-${u.pending ? 'p' : 'd'}`} u={u} i={i} onOpen={setOpen} />),
-    ...Array.from({ length: placeholders }, (_, i) => <Placeholder key={`ph${i}`} i={people.length + i} />),
-  ];
+  const tiles = (grid ? gridPeople : people).map((u, i) => (
+    <Tile key={`${u.login}-${u.pending ? 'p' : 'd'}`} u={u} i={i} onOpen={setOpen} />
+  ));
+  if (!grid) {
+    for (let i = 0; i < placeholders; i++) {
+      tiles.push(<Placeholder key={`ph${i}`} i={people.length + i} />);
+    }
+  }
+
+  const rows = grid
+    ? tiles.length <= 8
+      ? [tiles, [...tiles].reverse()]
+      : Array.from({ length: Math.ceil(tiles.length / 8) }, (_, r) => tiles.slice(r * 8, r * 8 + 8))
+    : [tiles];
 
   const activity = latest.slice(0, 10);
+  const onWatch = grid ? (login, year) => { window.location.href = `/?u=${encodeURIComponent(login)}&y=${year}`; } : undefined;
 
   return (
-    <section className="lw" id="wall">
+    <section className={`lw ${grid ? 'lw-page' : ''}`} id="wall">
       <div className="dx-wrap lw-top">
         <div>
           <p className="lw-eyebrow"><i />Live wall</p>
@@ -119,16 +137,32 @@ export default function Wall() {
           </span></h2>
         </div>
         <p className="lw-desc">A real-time wall of developers looking back on their year in code. Click anyone to see their card.</p>
-        <span className="lw-pill"><i />{pill}</span>
-      </div>
-
-      <div className={`lw-rail ${moving ? 'moving' : ''}`}>
-        <div className="lw-track">
-          {tiles}
-          {/* Repeat the set so the rail stays full on very wide screens; the animation moves half the track, so copies come in pairs. */}
-          {moving && [1, 2, 3].map((n) => tiles.map((t) => cloneElement(t, { key: `${t.key}-dup${n}`, tabIndex: -1, 'aria-hidden': true })))}
+        <div className="lw-actions">
+          {pill && <span className="lw-pill"><i />{pill}</span>}
+          {!grid && <a className="lw-all" href="/wall">View all →</a>}
         </div>
       </div>
+
+      {grid ? (
+        <div className="lw-rows">
+          {rows.map((row, r) => (
+            <div key={r} className={`lw-rail moving ${r % 2 === 1 ? 'rev' : ''}`}>
+              <div className="lw-track">
+                {row}
+                {[1, 2, 3].map((n) => row.map((t) => cloneElement(t, { key: `${t.key}-dup${n}`, tabIndex: -1, 'aria-hidden': true })))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={`lw-rail ${moving ? 'moving' : ''}`}>
+          <div className="lw-track">
+            {tiles}
+            {/* Repeat the set so the rail stays full on very wide screens; the animation moves half the track, so copies come in pairs. */}
+            {moving && [1, 2, 3].map((n) => tiles.map((t) => cloneElement(t, { key: `${t.key}-dup${n}`, tabIndex: -1, 'aria-hidden': true })))}
+          </div>
+        </div>
+      )}
 
       {activity.length > 0 && (
         <div className="dx-wrap">
@@ -152,7 +186,7 @@ export default function Wall() {
           </div>
         </div>
       )}
-      {open && <CardModal u={open} onClose={close} />}
+      {open && <CardModal u={open} onClose={close} onWatch={onWatch} />}
     </section>
   );
 }

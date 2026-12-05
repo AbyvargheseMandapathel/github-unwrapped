@@ -11,6 +11,7 @@ const PROFILES = [
   { login: 'yyx990803', style: 'Receipt', accent: 1 },
   { login: 'antfu', style: 'Zine', accent: 4 },
   { login: 'karpathy', style: 'Orbit', accent: 2 },
+  { login: 'rauchg', style: 'Poster', accent: 0 },
 ];
 const YEAR = new Date().getFullYear();
 
@@ -23,7 +24,7 @@ export default function Featured() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* ignore */ }
     if (saved?.data) setCards((cs) => cs.map((c) => (saved.data[c.login] ? { ...c, s: saved.data[c.login] } : c)));
-    if (saved && Date.now() - saved.at < 24 * 60 * 60 * 1000) return;
+    if (saved && Date.now() - saved.at < 24 * 60 * 60 * 1000 && PROFILES.every((p) => saved.data?.[p.login])) return;
 
     // All six profiles in one request.
     getMany(PROFILES.map((p) => p.login), YEAR)

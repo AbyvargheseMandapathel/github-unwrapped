@@ -17,7 +17,7 @@ export const HEATS = [
   { name: 'Blue', swatch: '#3B82F6', vars: { '--h1': '#BFDBFE', '--h2': '#60A5FA', '--h3': '#2563EB', '--h4': '#1E3A8A' } },
   { name: 'Mono', swatch: '#555', vars: { '--h1': '#C9C9C5', '--h2': '#8A8A86', '--h3': '#4E4E4A', '--h4': '#111' } },
 ];
-export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal'];
+export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal', 'Poster'];
 
 export const avatar = (s) => `/api/avatar?src=${encodeURIComponent(`${s.user.avatarUrl}${s.user.avatarUrl.includes('?') ? '&' : '?'}s=160`)}`;
 
@@ -330,5 +330,117 @@ function Zine({ s }) {
   );
 }
 
-export const CARDS = { Collage, Zine, Orbit, Album, Receipt, Terminal };
+/** Poster: dark chalkboard scrapbook with torn paper, sticky notes and highlighter. */
+function Poster({ s }) {
+  const topRepo = s.topRepos?.[0];
+  const langs = s.topLanguages.slice(0, 3);
+  const fullMonth = FULL_MONTH[s.bestMonth] || s.bestMonth;
+  const repoLabel = topRepo ? (topRepo.owner ? `${topRepo.owner}/${topRepo.name}` : topRepo.name) : 'Private';
+
+  return (
+    <div className="sc sc-poster">
+      <header className="ps-head">
+        <span className="ps-brand"><GhIcon />Git Wrapped</span>
+        <em className="ps-yr">{s.year}</em>
+      </header>
+
+      <div className="ps-hero">
+        <div className="ps-photo" style={{ clipPath: torn(5, 'tblr', 2.4) }}>
+          <span className="ps-clip" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={avatar(s)} alt="" crossOrigin="anonymous" />
+          <span className="ps-name">{s.user.name || s.user.login}</span>
+        </div>
+
+        <div className="ps-titlecol">
+          <svg className="ps-crown" viewBox="0 0 40 28" aria-hidden="true"><path d="M4 24 2 8l10 8 8-12 8 12 10-8-2 16z" /></svg>
+          <div className="ps-titlebox" style={{ clipPath: torn(9, 'tblr', 2.8) }}>
+            <p className="ps-title">My {s.year}<br />in <mark>Code.</mark></p>
+          </div>
+          <div className="ps-badges">
+            <span className="ps-handle"><GhIcon />@{s.user.login}</span>
+            <span className="ps-tag">{s.archetype.name}</span>
+          </div>
+        </div>
+
+        <ul className="ps-sticky" style={{ clipPath: torn(15, 'tblr', 2) }}>
+          <li>Commits ✓</li>
+          <li>Code ✓</li>
+          <li>Reviews ✓</li>
+          <li>Releases ✓</li>
+        </ul>
+      </div>
+
+      <div className="ps-r1">
+        <div className="ps-contrib" style={{ clipPath: torn(7, 'tblr', 2.6) }}>
+          <small>Contributions</small>
+          <b>{fmt(s.totals.contributions)}</b>
+        </div>
+        <div className="ps-metrics" style={{ clipPath: torn(11, 'tblr', 2.4) }}>
+          <div><small>&lt;/&gt; Commits</small><b>{fmt(s.totals.commits)}</b></div>
+          <div><small>Pull Requests</small><b>{fmt(s.totals.pullRequests)}</b></div>
+          <div><small>Issues</small><b>{fmt(s.totals.issues)}</b></div>
+          <div><small>Reviews</small><b>{fmt(s.totals.reviews)}</b></div>
+        </div>
+      </div>
+
+      <div className="ps-r2">
+        <div className="ps-box"><small>Active Days</small><b>{fmt(s.activeDays)}</b></div>
+        <div className="ps-box"><small>Longest Streak</small><b>{s.streaks.longest.length} days</b></div>
+        <div className="ps-box ps-box-hi"><small>Current Streak</small><b>{s.streaks.current.length} days</b></div>
+        <div className="ps-box">
+          <small>Peak Day</small>
+          <b>{s.peakDay.date || '–'}</b>
+          {s.peakDay.date && <span>{fmt(s.peakDay.count)} contributions</span>}
+        </div>
+      </div>
+
+      <div className="ps-r3" style={{ clipPath: torn(17, 'tblr', 2.4) }}>
+        <div><small>Best Weekday</small><b><mark>{s.bestWeekday}</mark></b></div>
+        <div><small>Best Month</small><b><mark>{fullMonth}</mark></b></div>
+        <div>
+          <small>Top Repository</small>
+          <div className="ps-repo">
+            <b>{repoLabel}</b>
+            <span>★ {compact(s.totalStars)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="ps-r4">
+        <div className="ps-langs" style={{ clipPath: torn(19, 'tblr', 2.4) }}>
+          <p>&lt;/&gt; Top Languages</p>
+          <ul>
+            {langs.length ? langs.map((l) => (
+              <li key={l.name}>
+                <span>{l.name}</span>
+                <i><b style={{ width: `${Math.max(8, l.percent ?? l.pct ?? 0)}%` }} /></i>
+                <em>{l.percent ?? l.pct ?? 0}%</em>
+              </li>
+            )) : <li><span>Private repos</span><i /><em /></li>}
+          </ul>
+        </div>
+        <div className="ps-cal">
+          <div className="ps-calhead"><span>Contribution Activity</span><b>{s.year}</b></div>
+          <MonthHeat s={s} />
+        </div>
+      </div>
+
+      <div className="ps-foot">
+        <div className="ps-arch" style={{ clipPath: torn(23, 'tblr', 2.6) }}>
+          <svg className="ps-crown" viewBox="0 0 40 28" aria-hidden="true"><path d="M4 24 2 8l10 8 8-12 8 12 10-8-2 16z" /></svg>
+          <b>{s.archetype.name}</b>
+          <span>{s.archetype.line}</span>
+        </div>
+        <div className="ps-term" style={{ clipPath: torn(29, 'tblr', 2.4) }}>
+          <code>$ git push</code>
+          <code>Counting objects...</code>
+          <code>Done. <i /></code>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const CARDS = { Collage, Zine, Orbit, Album, Receipt, Terminal, Poster };
 
