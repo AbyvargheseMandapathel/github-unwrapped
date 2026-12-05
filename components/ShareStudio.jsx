@@ -325,7 +325,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
         <button className="st-x" onClick={onClose} aria-label="Close story">×</button>
       </div>
 
-      <div className="st-track" ref={track} onScroll={onScroll} style={HEATS[heat].vars}>
+      <div className="st-track" ref={track} onScroll={onScroll} data-custom-heat={heat > 0 ? '1' : undefined} style={HEATS[heat].vars}>
         {STYLES.map((name, i) => {
           const Card = CARDS[name];
           return (

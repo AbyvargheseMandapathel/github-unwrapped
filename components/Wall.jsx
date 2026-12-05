@@ -122,7 +122,7 @@ export default function Wall({ grid = false }) {
     <section className={`lw ${grid ? 'lw-page' : ''}`} id="wall">
       {!grid && (
         <Grainient
-          colors={['#0B0D0C', '#0D1E14', '#144225', '#217840', '#39D353']}
+          colors={['#080808', '#0D1E14', '#144225', '#217840', '#39D353']}
           angle={55}
           flow={0.8}
           silk={0.35}
@@ -133,8 +133,8 @@ export default function Wall({ grid = false }) {
             pointerEvents: 'none',
             zIndex: 0,
             opacity: 0.5,
-            maskImage: 'linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent)',
+            maskImage: 'linear-gradient(to bottom, transparent 0%, transparent 6%, #000 32%, #000 68%, transparent 94%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 6%, #000 32%, #000 68%, transparent 94%, transparent 100%)',
           }}
         />
       )}

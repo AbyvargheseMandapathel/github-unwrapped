@@ -4,6 +4,7 @@ import Featured from '@/components/Featured';
 import LightTunnel from '@/components/LightTunnel';
 import OnlineNow from '@/components/OnlineNow';
 import HeadToHead from '@/components/HeadToHead';
+import Leaderboard from '@/components/Leaderboard';
 import Footer from '@/components/Footer';
 import Sponsors, { AnnouncementBar } from '@/components/Sponsors';
 import { SITE } from '@/lib/site';
@@ -81,6 +82,7 @@ export default function Page() {
         <Wall />
         <Featured />
         <HeadToHead />
+        <Leaderboard />
       </main>
       {/* Live visitor count, pinned to the bottom-right corner */}
       <OnlineNow className="online-float" />

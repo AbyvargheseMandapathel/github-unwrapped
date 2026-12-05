@@ -3,16 +3,15 @@ import { useEffect, useState } from 'react';
 import { ACCENTS, CARDS } from './cards';
 import { getMany } from './data';
 
-// Well-known developers with public activity. Each gets a different style and colour.
 // Well-known developers with public activity. Only the card styles that render at the
 // same height are used here, so every row of the grid lines up.
 const HOME_PROFILES = [
-  { login: 'mrdoob', style: 'Sunset', accent: 0 },
-  { login: 'evanw', style: 'Bento', accent: 0 },
-  { login: 'torvalds', style: 'Shipped', accent: 0 },
-  { login: 'shadcn', style: 'Cyber', accent: 0 },
-  { login: 'Rich-Harris', style: 'Aurora', accent: 0 },
-  { login: 'jaredpalmer', style: 'Arcade', accent: 0 },
+  { login: 'mrdoob', style: 'Sunset', accent: null },
+  { login: 'evanw', style: 'Bento', accent: null },
+  { login: 'torvalds', style: 'Shipped', accent: null },
+  { login: 'shadcn', style: 'Cyber', accent: null },
+  { login: 'Rich-Harris', style: 'Aurora', accent: null },
+  { login: 'jaredpalmer', style: 'Arcade', accent: null },
 ];
 // More well-known developers for the examples page, in the same equal-height styles.
 const EXTRA_PROFILES = [
@@ -75,9 +74,9 @@ export default function Featured({ all = false }) {
         <div className="fp-grid">
           {visible.map((c, i) => {
             const Card = CARDS[c.style];
-            const accent = ACCENTS[c.accent];
+            const accent = c.accent != null ? ACCENTS[c.accent] : null;
             return (
-              <button key={c.login} type="button" className="fp-item" style={{ '--acc': accent.c, '--d': `${i * 70}ms` }}
+              <button key={c.login} type="button" className="fp-item" style={{ ...(accent ? { '--acc': accent.c } : {}), '--d': `${i * 70}ms` }}
                 onClick={() => c.s && open(c.login)} disabled={!c.s} aria-label={`Watch @${c.login}'s ${YEAR} story`}>
                 <div className="fp-card">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -88,7 +87,7 @@ export default function Featured({ all = false }) {
                   <span className="fp-who">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`https://github.com/${c.login}.png?size=56`} alt="" width={38} height={38} loading="lazy" decoding="async" />
-                    <span><b>@{c.login}</b><small>{c.style} · {accent.name}</small></span>
+                    <span><b>@{c.login}</b><small>{c.style}{accent ? ` · ${accent.name}` : ''}</small></span>
                   </span>
                   <span className="fp-watch">Watch story</span>
                 </div>

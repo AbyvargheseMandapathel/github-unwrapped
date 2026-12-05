@@ -1,7 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SCORE_PARTS } from '@/lib/score';
 import { fmt } from './util';
+import LaserFlow from './LaserFlow';
+import ElectricBorder from './ElectricBorder';
+import Grainient from './Grainient';
+
+const YEAR = new Date().getFullYear();
 
 const REPO = 'https://github.com/AbyvargheseMandapathel/githubwrapped';
 const removeUrl = (login) => `${REPO}/issues/new?${new URLSearchParams({
@@ -38,7 +43,7 @@ function Breakdown({ parts }) {
   );
 }
 
-export default function Leaderboard({ initial }) {
+function ScoredLeaderboard({ initial }) {
   const [board, setBoard] = useState(initial);
   const [q, setQ] = useState('');
   const [me, setMe] = useState(null); // { login, found, data }
@@ -124,4 +129,112 @@ export default function Leaderboard({ initial }) {
       </div>
     </section>
   );
+}
+
+function WallLeaderboard({ full = false }) {
+  const boardRef = useRef(null);
+  const [rows, setRows] = useState(null);
+
+  // Same ranking as /leaderboard: the score out of 100, kept in a Redis sorted set (one cheap read, cached 10s).
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/leaderboard?year=${YEAR}`).then((r) => r.json())
+      .then((b) => alive && setRows((b.rows || []).slice(0, full ? 10 : 6)))
+      .catch(() => alive && setRows([]));
+    return () => { alive = false; };
+  }, [full]);
+
+  if (!rows?.length) return null;
+
+  const card = (
+    <div className="lb-card" ref={boardRef}>
+      <div className="lb-bar">
+        <span className="lb-btitle">TOP {rows.length} DEVELOPERS</span>
+      </div>
+
+      <ol className="lb-list">
+        {rows.map((u, i) => (
+          <li key={u.login}>
+            <a href={`/u/${encodeURIComponent(u.login)}`}>
+              <span className={`lb-rank r${i + 1}`}>#{i + 1}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`https://github.com/${u.login}.png?size=72`} alt="" loading="lazy" />
+              <span className="lb-who">
+                <b>@{u.login}</b>
+                <small>{[u.archetype, u.lang].filter(Boolean).join(' · ')}</small>
+              </span>
+              <span className="lb-meter" aria-hidden="true">
+                <i style={{ width: `${Math.max(6, Math.round(u.score || 0))}%` }} />
+              </span>
+              <strong className="lb-val">{Math.round(u.score || 0)}<small>/100</small></strong>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+
+  return (
+    <section className={`lb-sec ${full ? 'lb-page' : ''}`} id="leaderboard" aria-label="Leaderboard">
+      {full ? (
+        <LaserFlow
+          surfaceRef={boardRef}
+          beamPosition={0.5}
+          color="#39D353"
+          intensity={0.95}
+          flare={1.1}
+          spread={1.3}
+          spill={0.55}
+          fog={0.12}
+          dust={0.8}
+          style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', opacity: 0.7 }}
+        />
+      ) : (
+        <Grainient
+          colors={['#080808', '#0D1E14', '#144225', '#217840', '#39D353']}
+          angle={55}
+          flow={0.8}
+          silk={0.35}
+          grainAmount={0.08}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 0,
+            opacity: 0.5,
+            maskImage: 'linear-gradient(to bottom, transparent 0%, transparent 6%, #000 32%, #000 68%, transparent 94%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 6%, #000 32%, #000 68%, transparent 94%, transparent 100%)',
+          }}
+        />
+      )}
+
+      <div className="dx-wrap lb-wrap">
+        <div className="lb-head">
+          <p className="lb-eye"><i aria-hidden="true" />Leaderboard · {YEAR}</p>
+          <h2 className="lb-h">Top builders</h2>
+          <p className="lb-sub">Ranked across unwrapped GitHub profiles. Click anyone to replay their year.</p>
+          {!full && <a className="lb-all" href="/leaderboard">View leaderboard →</a>}
+        </div>
+
+        {full ? card : (
+          <ElectricBorder
+            color="#39D353"
+            speed={1}
+            chaos={0.5}
+            spread={0.6}
+            strands={3}
+            thickness={1.5}
+            borderRadius={18}
+          >
+            {card}
+          </ElectricBorder>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function Leaderboard({ initial, full = false }) {
+  if (initial) return <ScoredLeaderboard initial={initial} />;
+  return <WallLeaderboard full={full} />;
 }

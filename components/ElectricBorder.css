@@ -1,0 +1,18 @@
+.electric-border {
+  position: relative;
+  display: block;
+}
+
+.electric-border-canvas {
+  position: absolute;
+  inset: -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 36px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.electric-border-content {
+  position: relative;
+  z-index: 1;
+}
