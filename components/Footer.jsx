@@ -37,19 +37,28 @@ export default async function Footer() {
             </div>
           </nav>
 
-          <div className="fx-spon" id="sponsor">
-            <span className="fx-spon-label">Sponsored by</span>
-            <div className="fx-spon-logos">
-              {SPONSORS.length === 0 && <a href="/sponsor" className="fx-spon-empty">Your brand here</a>}
-              {SPONSORS.map((sp) => (
-                <a key={sp.n} href={sp.url} target="_blank" rel="noopener noreferrer sponsored" title={sp.name}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {sp.logo ? <img src={sp.logo} alt={sp.name} /> : sp.name}
-                </a>
+        </div>
+
+        {/* Moving sponsor strip; with no sponsors yet it invites one. Repeated so the loop is seamless. */}
+        <div className="fx-band" id="sponsor">
+          <span className="fx-band-label">Sponsored by</span>
+          <div className="fx-band-view">
+            <div className="fx-band-track">
+              {[0, 1].map((copy) => (
+                <div className="fx-band-set" key={copy} aria-hidden={copy === 1 || undefined}>
+                  {(SPONSORS.length ? [...SPONSORS, ...SPONSORS, ...SPONSORS] : [0, 1, 2, 3, 4, 5]).map((sp, i) => (sp?.url ? (
+                    <a key={i} href={sp.url} target="_blank" rel="noopener noreferrer sponsored" title={sp.name} tabIndex={copy ? -1 : undefined}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {sp.logo ? <img src={sp.logo} alt={sp.name} /> : sp.name}
+                    </a>
+                  ) : (
+                    <a key={i} href="/sponsor" className="fx-band-empty" tabIndex={copy ? -1 : undefined}>Your brand here</a>
+                  )))}
+                </div>
               ))}
             </div>
-            <a className="fx-spon-cta" href="/sponsor" data-ml-goal="sponsor_cta">Become a sponsor →</a>
           </div>
+          <a className="fx-band-cta" href="/sponsor" data-ml-goal="sponsor_cta">Become a sponsor →</a>
         </div>
 
         <div className="fx-bottom">
