@@ -77,7 +77,7 @@ export default function Hero() {
           Git Wrapped <small>{NOW}</small>
         </a>
         <nav className="dx-links">
-          <a href="#wall">Wall</a><a href="#examples">Examples</a>
+          <a href="#wall">Wall</a><a href="/leaderboard">Leaderboard</a><a href="#examples">Examples</a>
         </nav>
         <div className="dx-navr">
           <ThemeToggle />

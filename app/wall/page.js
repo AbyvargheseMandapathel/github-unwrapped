@@ -39,6 +39,7 @@ export default function WallPage() {
             Git Wrapped <small>{YEAR}</small>
           </a>
           <nav className="dx-links">
+            <a href="/leaderboard">Leaderboard</a>
             <a href="/#examples">Examples</a>
             <a href="/#compare">Head to head</a>
             <a href="/sponsor">Sponsor</a>

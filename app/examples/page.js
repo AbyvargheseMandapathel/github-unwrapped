@@ -25,6 +25,7 @@ export default function ExamplesPage() {
             Git Wrapped <small>{YEAR}</small>
           </a>
           <nav className="dx-links">
+            <a href="/leaderboard">Leaderboard</a>
             <a href="/wall">Live wall</a>
             <a href="/#compare">Head to head</a>
             <a href="/sponsor">Sponsor</a>

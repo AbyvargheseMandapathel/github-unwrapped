@@ -5,6 +5,7 @@ import { Count, Grow, fmt } from './util';
 import ShareStudio from './ShareStudio';
 import { useStorySponsors } from './data';
 import { createStoryMusic } from './storyMusic';
+import { computeScore, SCORE_PARTS } from '@/lib/score';
 
 // Each slide has its own colour. The chrome (bars, avatar, close) follows `dark`.
 const PALETTES = {
@@ -90,6 +91,38 @@ function Heat({ s }) {
         <i key={i} data-l={c ? Math.min(4, Math.ceil((c / max) * 4)) : 0} style={{ animationDelay: `${Math.floor(i / 7) * 12}ms` }} />
       ))}
     </div>
+  );
+}
+
+/** Score out of 100 (computed here) and leaderboard rank (fetched; featured profiles have none). */
+function ScoreSlide({ s }) {
+  const { total, parts } = computeScore(s);
+  const [rank, setRank] = useState(undefined); // undefined = loading, null = not ranked
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/leaderboard?year=${s.year}&login=${encodeURIComponent(s.user.login)}`)
+      .then((r) => r.json())
+      .then((r) => { if (!off) setRank(r.me ? { rank: r.me.rank, count: r.count } : null); })
+      .catch(() => { if (!off) setRank(null); });
+    return () => { off = true; };
+  }, [s.year, s.user.login]);
+  const top = rank && rank.count > 1 ? Math.max(1, Math.ceil((rank.rank / rank.count) * 100)) : null;
+  return (
+    <>
+      <p className="sy-lead in">Your Git Wrapped score</p>
+      <Mega n={Math.round(total)} unit="/100" />
+      <div className="sy-chips in">
+        {rank === undefined && <span>Finding your rank…</span>}
+        {rank && <span>#{fmt(rank.rank)} of {fmt(rank.count)} on the leaderboard</span>}
+        {top && top <= 50 && <span>Top {top}%</span>}
+      </div>
+      <ul className="sy-score in">
+        {SCORE_PARTS.map((p) => (
+          <li key={p.key}><span>{p.label}</span><b>{Math.round(parts[p.key])}<small>/{p.max}</small></b></li>
+        ))}
+      </ul>
+      <p className="sy-hint in">Next: make your card →</p>
+    </>
   );
 }
 
@@ -206,7 +239,11 @@ function slides(s) {
         <span>{s.archetype.blurb}</span>
         <em>Certified</em>
       </div>
-      <p className="sy-hint in">Next: make your card →</p>
+      <p className="sy-hint in">Next: your score →</p>
+    </>],
+    ['lime', <>
+      <Eyebrow n={10}>The score</Eyebrow>
+      <ScoreSlide s={s} />
     </>],
     null, // final screen: ShareStudio
   ];

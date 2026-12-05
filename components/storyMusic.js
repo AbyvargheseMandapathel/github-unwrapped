@@ -80,14 +80,14 @@ export function createStoryMusic() {
 
   return {
     play() {
-      ctx.resume();
+      if (ctx.state !== 'closed') ctx.resume().catch(() => {});
       if (!timer) { next = ctx.currentTime + 0.05; timer = setInterval(schedule, 50); schedule(); }
       fade(0.6, 0.8);
     },
     pause() {
       fade(0, 0.3);
-      setTimeout(() => { if (master.gain.value < 0.01) { clearInterval(timer); timer = null; ctx.suspend(); } }, 400);
+      setTimeout(() => { if (master.gain.value < 0.01) { clearInterval(timer); timer = null; if (ctx.state !== 'closed') ctx.suspend().catch(() => {}); } }, 400);
     },
-    close() { clearInterval(timer); timer = null; ctx.close(); },
+    close() { clearInterval(timer); timer = null; if (ctx.state !== 'closed') ctx.close().catch(() => {}); },
   };
 }
