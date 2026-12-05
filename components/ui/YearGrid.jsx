@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { prefersReducedMotion } from './util';
+import { prefersReducedMotion } from '@/utils/format';
 
 // 5x7 pixel digits used to spell the year in contribution squares.
 const DIGITS = {

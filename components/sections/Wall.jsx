@@ -1,10 +1,11 @@
 'use client';
 import { cloneElement, useCallback, useEffect, useState } from 'react';
-import { fmt } from './util';
-import { getStats, useWall } from './data';
-import { CARDS } from './cards';
-import Fit from './Fit';
-import Grainient from './Grainient';
+import { fmt } from '@/utils/format';
+import { getStats } from '@/utils/api';
+import { useWall } from '@/hooks/useWall';
+import { CARDS } from '@/components/story/cards';
+import Fit from '@/components/ui/Fit';
+import Grainient from '@/components/effects/Grainient';
 
 const YEAR = new Date().getFullYear();
 

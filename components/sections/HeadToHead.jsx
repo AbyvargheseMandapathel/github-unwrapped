@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { fmt } from './util';
-import { getStats } from './data';
-import Heatwave from './Heatwave';
+import { fmt } from '@/utils/format';
+import { getStats } from '@/utils/api';
+import Heatwave from '@/components/effects/Heatwave';
 
 const YEAR = new Date().getFullYear();
 const ROUNDS = [

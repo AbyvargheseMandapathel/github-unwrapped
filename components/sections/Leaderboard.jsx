@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { SCORE_PARTS } from '@/lib/score';
-import { fmt } from './util';
-import LaserFlow from './LaserFlow';
-import ElectricBorder from './ElectricBorder';
-import Grainient from './Grainient';
+import { fmt } from '@/utils/format';
+import LaserFlow from '@/components/effects/LaserFlow';
+import ElectricBorder from '@/components/effects/ElectricBorder';
+import Grainient from '@/components/effects/Grainient';
 
 const YEAR = new Date().getFullYear();
 

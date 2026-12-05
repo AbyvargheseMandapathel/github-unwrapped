@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Fit from './Fit';
+import Fit from '@/components/ui/Fit';
 import { toPng } from 'html-to-image';
-import { fmt } from './util';
-import { ACCENTS, CARDS, HEATS, STYLES, avatar } from './cards';
-import { getStats } from './data';
+import { fmt } from '@/utils/format';
+import { ACCENTS, CARDS, HEATS, STYLES, avatar } from '@/components/story/cards';
+import { getStats } from '@/utils/api';
 
 /* ---------- Compare (vs last year / vs a friend) ---------- */
 

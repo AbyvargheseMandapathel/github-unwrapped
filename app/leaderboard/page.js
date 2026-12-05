@@ -1,6 +1,6 @@
-import ThemeToggle from '@/components/ThemeToggle';
-import Footer from '@/components/Footer';
-import Leaderboard from '@/components/Leaderboard';
+import SiteHeader from '@/components/layout/SiteHeader';
+import Footer from '@/components/layout/Footer';
+import Leaderboard from '@/components/sections/Leaderboard';
 import { getBoard } from '@/lib/leaderboard';
 
 export const dynamic = 'force-dynamic';
@@ -20,25 +20,7 @@ export default async function LeaderboardPage() {
   return (
     <>
       <div className="dx" id="top">
-        <header className="dx-wrap dx-nav">
-          <a className="dx-brand" href="/">
-            <span className="dx-logo" aria-hidden="true">
-              <svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true">
-                <path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            Git Wrapped <small>{YEAR}</small>
-          </a>
-          <nav className="dx-links">
-            <a href="/wall">Live wall</a>
-            <a href="/examples">Examples</a>
-            <a href="/#compare">Head to head</a>
-          </nav>
-          <div className="dx-navr">
-            <ThemeToggle />
-            <a className="dx-ghbtn" href="/"><span aria-hidden="true">←</span>Get your score</a>
-          </div>
-        </header>
+        <SiteHeader links={[['/wall', 'Live wall'], ['/examples', 'Examples'], ['/#compare', 'Head to head']]} back="Get your score" />
         <main>
           <Leaderboard initial={board} />
         </main>

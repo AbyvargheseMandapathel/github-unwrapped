@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Count, Grow, fmt } from './util';
-import ShareStudio from './ShareStudio';
-import { useStorySponsors } from './data';
-import { createStoryMusic } from './storyMusic';
+import { Count, Grow } from '@/components/ui/Count';
+import { fmt } from '@/utils/format';
+import ShareStudio from '@/components/story/ShareStudio';
+import { useStorySponsors } from '@/hooks/useStorySponsors';
+import { createStoryMusic } from '@/components/story/storyMusic';
 import { computeScore, SCORE_PARTS } from '@/lib/score';
 
 // Each slide has its own colour. The chrome (bars, avatar, close) follows `dark`.

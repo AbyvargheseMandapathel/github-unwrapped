@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ACCENTS, CARDS } from './cards';
-import { getMany } from './data';
+import { ACCENTS, CARDS } from '@/components/story/cards';
+import { getMany } from '@/utils/api';
 
 // Well-known developers with public activity. Only the card styles that render at the
 // same height are used here, so every row of the grid lines up.

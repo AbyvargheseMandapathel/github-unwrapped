@@ -1,9 +1,5 @@
-'use client';
-// One client-side data layer for every component: stats are fetched once per
-// (user, year) and shared, featured profiles arrive in a single batch request,
-// and the wall is polled by one timer that pauses while the tab is hidden.
-import { useEffect, useState } from 'react';
-
+// Client data layer: stats are fetched once per (user, year) and shared;
+// featured profiles arrive in a single batch request.
 const stats = new Map(); // "login:year" -> Promise<stats>
 const key = (login, year) => `${login.toLowerCase()}:${year}`;
 
@@ -51,49 +47,4 @@ export async function getMany(logins, year) {
   const out = {};
   await Promise.all(logins.map((l) => stats.get(key(l, year)).then((s) => { out[l] = s; }, (e) => { out[l] = e; })));
   return out;
-}
-
-/* Wall: one shared poller for every subscriber. */
-const wall = { data: null, subs: new Set(), timer: null, busy: false };
-const WALL_MS = 20000;
-
-async function pollWall() {
-  if (wall.busy || document.hidden) return;
-  wall.busy = true;
-  try {
-    // The browser revalidates with the ETag, so an unchanged wall costs a 304.
-    const res = await fetch('/api/wall', { cache: 'no-cache' });
-    if (res.ok) { wall.data = await res.json(); wall.subs.forEach((f) => f(wall.data)); }
-  } catch { /* offline: keep the last data */ } finally { wall.busy = false; }
-}
-const onVisible = () => { if (!document.hidden) pollWall(); };
-
-export function refreshWall() { pollWall(); }
-
-export function useWall() {
-  const [data, setData] = useState(wall.data);
-  useEffect(() => {
-    wall.subs.add(setData);
-    if (wall.subs.size === 1) {
-      pollWall();
-      wall.timer = setInterval(pollWall, WALL_MS);
-      document.addEventListener('visibilitychange', onVisible);
-    }
-    return () => {
-      wall.subs.delete(setData);
-      if (!wall.subs.size) { clearInterval(wall.timer); document.removeEventListener('visibilitychange', onVisible); }
-    };
-  }, []);
-  return data;
-}
-
-/* Story sponsors: the 8 paid slide slots, fetched once per page load. */
-let slotsPromise = null;
-export function useStorySponsors() {
-  const [list, setList] = useState(null);
-  useEffect(() => {
-    slotsPromise ??= fetch('/api/sponsor/slots').then((r) => r.json()).catch(() => null);
-    slotsPromise.then((d) => d && setList(d.slots.map((x) => (x.status === 'sold' ? x.sponsor : null))));
-  }, []);
-  return list;
 }

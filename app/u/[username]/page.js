@@ -1,8 +1,8 @@
 import { cache } from 'react';
 import { headers } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
-import ThemeToggle from '@/components/ThemeToggle';
-import Footer from '@/components/Footer';
+import ThemeToggle from '@/components/layout/ThemeToggle';
+import Footer from '@/components/layout/Footer';
 import { cachedStats, parseYear, validLogin } from '@/lib/server';
 import { rateLimit } from '@/lib/guard';
 

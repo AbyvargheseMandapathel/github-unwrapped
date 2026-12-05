@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Story from './Story';
-import ThemeToggle from './ThemeToggle';
-import YearGrid from './YearGrid';
-import CurvedInput from './CurvedInput';
-import { getStats, refreshWall, useWall } from './data';
-import { fmt } from './util';
+import Story from '@/components/story/Story';
+import SiteHeader from '@/components/layout/SiteHeader';
+import YearGrid from '@/components/ui/YearGrid';
+import CurvedInput from '@/components/ui/CurvedInput';
+import { getStats } from '@/utils/api';
+import { refreshWall, useWall } from '@/hooks/useWall';
+import { fmt } from '@/utils/format';
 
 const NOW = new Date().getFullYear();
 const YEARS = Array.from({ length: NOW - 2014 }, (_, i) => NOW - i);
@@ -80,20 +81,11 @@ export default function Hero() {
 
   return (
     <div className="dx" id="top">
-      <header className="dx-wrap dx-nav">
-        <a className="dx-brand" href="/">
-          <span className="dx-logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-          Git Wrapped <small>{NOW}</small>
-        </a>
-        <nav className="dx-links">
-          <a href="#wall">Wall</a><a href="/leaderboard">Leaderboard</a><a href="#examples">Examples</a>
-        </nav>
-        <div className="dx-navr">
-          <a className="dx-ghbtn dx-lbbtn" href="/leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /></svg></a>
-          <ThemeToggle />
-          <a className="dx-ghbtn" href={REPO} target="_blank" rel="noopener noreferrer"><GitHubIcon />Star on GitHub</a>
-        </div>
-      </header>
+      <SiteHeader
+        links={[['#wall', 'Wall'], ['/leaderboard', 'Leaderboard'], ['#examples', 'Examples']]}
+        before={<a className="dx-ghbtn dx-lbbtn" href="/leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /></svg></a>}
+        actions={<a className="dx-ghbtn" href={REPO} target="_blank" rel="noopener noreferrer"><GitHubIcon />Star on GitHub</a>}
+      />
 
       <section className="dx-wrap dx-hero">
         <div className="dx-copy">

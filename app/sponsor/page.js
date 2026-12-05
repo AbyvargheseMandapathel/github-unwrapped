@@ -1,8 +1,8 @@
-import ThemeToggle from '@/components/ThemeToggle';
-import Footer from '@/components/Footer';
+import SiteHeader from '@/components/layout/SiteHeader';
+import Footer from '@/components/layout/Footer';
 import { getWall } from '@/lib/server';
-import SlotCheckout from '@/components/SlotCheckout';
-import CleanUrl from '@/components/CleanUrl';
+import SlotCheckout from '@/components/ui/SlotCheckout';
+import CleanUrl from '@/components/layout/CleanUrl';
 import { dollars, publicSlots } from '@/lib/slots';
 
 export const dynamic = 'force-dynamic';
@@ -52,19 +52,7 @@ export default async function SponsorPage({ searchParams }) {
   return (
     <>
       <div className="dx spn">
-        <header className="dx-wrap dx-nav">
-          <a className="dx-brand" href="/">
-            <span className="dx-logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-            Git Wrapped <small>{YEAR}</small>
-          </a>
-          <nav className="dx-links">
-            <a href="#slots">Slots</a><a href="#placements">What you get</a><a href="#faq">FAQ</a>
-          </nav>
-          <div className="dx-navr">
-            <ThemeToggle />
-            <a className="dx-ghbtn" href="/"><span aria-hidden="true">←</span>Back to Wrapped</a>
-          </div>
-        </header>
+        <SiteHeader links={[['#slots', 'Slots'], ['#placements', 'What you get'], ['#faq', 'FAQ']]} />
 
         {/* Hero */}
         <section className="dx-wrap spn-hero">

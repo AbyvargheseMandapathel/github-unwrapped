@@ -1,12 +1,12 @@
-import Hero from '@/components/Hero';
-import Wall from '@/components/Wall';
-import Featured from '@/components/Featured';
-import LightTunnel from '@/components/LightTunnel';
-import OnlineNow from '@/components/OnlineNow';
-import HeadToHead from '@/components/HeadToHead';
-import Leaderboard from '@/components/Leaderboard';
-import Footer from '@/components/Footer';
-import Sponsors, { AnnouncementBar } from '@/components/Sponsors';
+import Hero from '@/components/sections/Hero';
+import Wall from '@/components/sections/Wall';
+import Featured from '@/components/sections/Featured';
+import LightTunnel from '@/components/effects/LightTunnel';
+import OnlineNow from '@/components/ui/OnlineNow';
+import HeadToHead from '@/components/sections/HeadToHead';
+import Leaderboard from '@/components/sections/Leaderboard';
+import Footer from '@/components/layout/Footer';
+import Sponsors, { AnnouncementBar } from '@/components/sections/Sponsors';
 import { SITE } from '@/lib/site';
 
 // A shared story link (/?u=octocat&y=2026) gets that person's stats as its preview image.

@@ -1,5 +1,5 @@
 'use client';
-import { fmt } from './util';
+import { fmt } from '@/utils/format';
 
 export const ACCENTS = [
   { name: 'Green', c: '#39D353' },
