@@ -14,7 +14,7 @@ function Row({ r, me }) {
   return (
     <li className={`lb-row ${me ? 'me' : ''} ${r.rank <= 3 ? `top top${r.rank}` : ''}`}>
       <span className="lb-rank">{r.rank}</span>
-      <a className="lb-who" href={`/?u=${encodeURIComponent(r.login)}`}>
+      <a className="lb-who" href={`/u/${encodeURIComponent(r.login)}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={r.avatarUrl || `https://github.com/${r.login}.png`} alt="" loading="lazy" width="40" height="40" />
         <span><b>@{r.login}</b><small>{[r.archetype, r.lang].filter(Boolean).join(' · ')}</small></span>
