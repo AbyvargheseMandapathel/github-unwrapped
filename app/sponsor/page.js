@@ -71,7 +71,7 @@ export default async function SponsorPage({ searchParams }) {
           <p className="spn-eye"><i />Sponsorship · {YEAR} season · <b className="spn-left">{left ? `${left} of 8 slots left · ${price} + tax now` : 'Sold out'}</b></p>
           {paid && <CleanUrl />}
           {failed && <p className="spn-paid spn-failed">The payment didn&apos;t go through ({status.replace(/[^a-z_]/gi, '')}), so nothing was charged and slide {String(paid).padStart(2, '0')} is free again. You can try again below.</p>}
-          {paid && !failed && <p className="spn-paid">Payment received for slide {String(paid).padStart(2, '0')}. Thank you! Your slot is reserved. We review every sponsor and you'll get an email within 48 hours.</p>}
+          {paid && !failed && <p className="spn-paid">Payment received for slide {String(paid).padStart(2, '0')}. Thank you! Your slot is booked. If we haven't spoken on X yet, message us there (@abyvarghese2000) so we can get your card live.</p>}
           <h1>Be part of<br />every dev&apos;s <span>year.</span></h1>
           <p className="spn-lede">Git Wrapped turns a developer&apos;s GitHub year into a story they share. Sponsors sit right next to that moment, in front of an audience that builds things.</p>
           <div className="spn-ctas">
