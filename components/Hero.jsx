@@ -4,6 +4,8 @@ import OnlineNow from './OnlineNow';
 import Story from './Story';
 import ThemeToggle from './ThemeToggle';
 import YearGrid from './YearGrid';
+import LightTunnel from './LightTunnel';
+import CurvedInput from './CurvedInput';
 import { getStats, refreshWall, useWall } from './data';
 import { fmt } from './util';
 
@@ -23,7 +25,16 @@ export default function Hero() {
   const [msg, setMsg] = useState({ text: '', err: false });
   const [busy, setBusy] = useState(false);
   const [stats, setStats] = useState(null);
+  const [mobile, setMobile] = useState(false);
   const wall = useWall();
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 560px)');
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   async function unwrap(login, y, featured = false) {
     login = login.trim().replace(/^@/, '');
@@ -71,6 +82,17 @@ export default function Hero() {
 
   return (
     <div className="dx" id="top">
+      <LightTunnel
+        cableColor="#ffffff"
+        pulseColor="#ffffff"
+        cableCount={56}
+        pulseDensity={0.5}
+        flowDirection="inward"
+        mouseInteraction
+        clickSurge
+        opacity={0.45}
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: -1 }}
+      />
       <header className="dx-wrap dx-nav">
         <a className="dx-brand" href="/">
           <span className="dx-logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true"><path d="M14 9 4 20l10 11M26 9l10 11-10 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
@@ -97,16 +119,45 @@ export default function Hero() {
 
           <p className="dx-lede">Turn your GitHub activity into a shareable {NOW} recap: commits, streaks, languages, projects and the kind of developer you were.</p>
 
-          <form className="dx-search" onSubmit={(e) => { e.preventDefault(); unwrap(user, year); }}>
-            <GitHubIcon className="dx-ghi" />
-            <label htmlFor="u" className="sr">GitHub username</label>
-            <input id="u" value={user} onChange={(e) => setUser(e.target.value)} placeholder="Enter your GitHub username"
-              autoComplete="off" autoCapitalize="off" spellCheck="false" required />
-            <select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-              {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-            <button type="submit" data-ml-goal="generate_wrapped" disabled={busy}>{busy ? 'Generating…' : 'Generate my Wrapped'}</button>
-          </form>
+          <div className="dx-curved-wrap">
+            <CurvedInput
+              value={user}
+              onChange={setUser}
+              onSubmit={(val) => !busy && unwrap(val, year)}
+              type="text"
+              placeholder={mobile ? 'GitHub username' : 'Enter your GitHub username'}
+              buttonText={busy ? 'Generating…' : mobile ? 'Unwrap' : 'Generate my Wrapped'}
+              theme="dark"
+              width="100%"
+              bend={mobile ? -18 : -36}
+              height={mobile ? 60 : 74}
+              cornerRadius={mobile ? 22 : 28}
+              borderWidth={1.5}
+              fontSize={mobile ? 14 : 16}
+              backgroundColor="#101412"
+              textColor="#F4F6F4"
+              placeholderColor="#8B968F"
+              borderColor="#2E4235"
+              buttonColor="#39D353"
+              buttonTextColor="#060A07"
+              shadowColor="#39D353"
+              shadowSize="lg"
+              icon={
+                <g transform="translate(-12 -12)">
+                  <path
+                    fill="#F4F6F4"
+                    d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"
+                  />
+                </g>
+              }
+            />
+            <label className="dx-year-pill">
+              <span>Year</span>
+              <select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </label>
+          </div>
           <p className={`dx-msg ${msg.err ? 'err' : ''}`} role="status">{msg.text}</p>
 
           {wall?.count > 0 && (
