@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import OnlineNow from './OnlineNow';
 import Story from './Story';
 import ThemeToggle from './ThemeToggle';
 import YearGrid from './YearGrid';
@@ -97,7 +96,6 @@ export default function Hero() {
 
       <section className="dx-wrap dx-hero">
         <div className="dx-copy">
-          <OnlineNow />
           <h1 className="dx-h1">
             Your {NOW}<br />
             <span className="dx-lime">dev <span className="dx-under">story.

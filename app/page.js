@@ -2,6 +2,7 @@ import Hero from '@/components/Hero';
 import Wall from '@/components/Wall';
 import Featured from '@/components/Featured';
 import LightTunnel from '@/components/LightTunnel';
+import OnlineNow from '@/components/OnlineNow';
 import HeadToHead from '@/components/HeadToHead';
 import Footer from '@/components/Footer';
 import Sponsors, { AnnouncementBar } from '@/components/Sponsors';
@@ -58,6 +59,8 @@ export default function Page() {
         <Featured />
         <HeadToHead />
       </main>
+      {/* Live visitor count, pinned to the bottom-right corner */}
+      <OnlineNow className="online-float" />
       <Footer />
     </>
   );

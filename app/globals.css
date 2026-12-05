@@ -3258,3 +3258,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .fp-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-watch { flex: none; }
 .fp-img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 1290; }
+/* Live "N devs online now" pill, pinned bottom-right */
+.online.online-float { position: fixed; right: 20px; bottom: 20px; z-index: 40; margin: 0;
+  background: color-mix(in srgb, var(--s1) 85%, transparent); backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,.6); }
+@media (max-width: 620px) { .online.online-float { right: 12px; bottom: 12px; font-size: 12px; } }
