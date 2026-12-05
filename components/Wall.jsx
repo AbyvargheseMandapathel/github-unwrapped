@@ -98,12 +98,6 @@ export default function Wall({ grid = false }) {
   const moving = !grid; // marquee on home, alternating left/right rows on /wall
   const placeholders = Math.max(0, 8 - people.length);
 
-  const pill = data?.lastHour
-    ? <><b>{fmt(data.lastHour)}</b> {data.lastHour === 1 ? 'developer' : 'developers'} wrapped in the last hour</>
-    : count
-      ? <><b>{fmt(count)}</b> {count === 1 ? 'developer has' : 'developers have'} wrapped so far</>
-      : null;
-
   const tiles = people.map((u, i) => (
     <Tile key={`${u.login}-${u.pending ? 'p' : 'd'}`} u={u} i={i} onOpen={setOpen} />
   ));
@@ -141,13 +135,12 @@ export default function Wall({ grid = false }) {
       <div className="dx-wrap lw-top">
         <div>
           <p className="lw-eyebrow"><i />Live wall</p>
-          <h2 className="lw-h">Developers<br />wrapping <span className="lw-live">live
+          <h2 className="lw-h">{count > 0 && <><span className="lw-num">{fmt(count)}</span> </>}{count > 0 ? (count === 1 ? 'developer' : 'developers') : 'Developers'}<br />wrapping <span className="lw-live">live
             <svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20c30-8 70-12 110-8 20 2 10 8-12 10 30-2 60-6 94-10" /></svg>
           </span></h2>
         </div>
         <p className="lw-desc">A real-time wall of developers looking back on their year in code. Click anyone to see their card.</p>
         <div className="lw-actions">
-          {pill && <span className="lw-pill"><i />{pill}</span>}
           {!grid && <a className="lw-all" href="/wall">View all →</a>}
         </div>
       </div>
