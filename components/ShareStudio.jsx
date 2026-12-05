@@ -61,7 +61,7 @@ function ShareSheet({ s, url, onClose, onMore, onStory, flash }) {
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`],
     ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`],
     ['WhatsApp', `https://wa.me/?text=${enc(`${text} ${url}`)}`],
-    ['Reddit', `https://www.reddit.com/submit?url=${enc(url)}&title=${enc(text)}`],
+    ['Reddit', `https://www.reddit.com/submit?url=${enc(url)}&title=${enc(text.replace(/ Get yours:$/, ''))}`],
     ['Threads', `https://www.threads.net/intent/post?text=${enc(`${text} ${url}`)}`],
   ];
   const card = `${origin}/api/card.svg?username=${s.user.login}&year=${s.year}`;
