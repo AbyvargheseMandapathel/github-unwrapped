@@ -3227,3 +3227,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   .dx-proof .dx-faces { grid-row: auto; justify-self: center; }
   .dx-proof-link { grid-column: 1; justify-self: center; }
 }
+/* Phones/tablets: the light tunnel stays behind the hero only; sponsors get a plain background */
+@media (max-width: 1000px) {
+  .fold > .sp { position: relative; z-index: 1; background: var(--s0); }
+  .fold > .sp .sp-cell { background: var(--s0); backdrop-filter: none; }
+}
