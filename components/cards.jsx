@@ -17,7 +17,7 @@ export const HEATS = [
   { name: 'Blue', swatch: '#3B82F6', vars: { '--h1': '#BFDBFE', '--h2': '#60A5FA', '--h3': '#2563EB', '--h4': '#1E3A8A' } },
   { name: 'Mono', swatch: '#555', vars: { '--h1': '#C9C9C5', '--h2': '#8A8A86', '--h3': '#4E4E4A', '--h4': '#111' } },
 ];
-export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal', 'Poster'];
+export const STYLES = ['Collage', 'Zine', 'Orbit', 'Album', 'Receipt', 'Terminal', 'Poster', 'Shipped', 'Bento', 'Sunset', 'Cyber', 'Aurora', 'Arcade'];
 
 export const avatar = (s) => `/api/avatar?src=${encodeURIComponent(`${s.user.avatarUrl}${s.user.avatarUrl.includes('?') ? '&' : '?'}s=160`)}`;
 
@@ -442,5 +442,416 @@ function Poster({ s }) {
   );
 }
 
-export const CARDS = { Collage, Zine, Orbit, Album, Receipt, Terminal, Poster };
+/** Shipped: dark neon bento card with framed commit count and lime accent tiles. */
+function Shipped({ s }) {
+  const topLang = s.topLanguages[0]?.name || '–';
+  const otherLangs = s.topLanguages.slice(1, 5);
+  const fullMonth = FULL_MONTH[s.bestMonth] || s.bestMonth;
+  const power = s.archetype.name.replace(/^The /, '');
+  const topPct = s.totals.commits >= 1500 ? '1%' : s.totals.commits >= 800 ? '5%' : s.totals.commits >= 300 ? '10%' : '25%';
+
+  return (
+    <div className="sc sc-shipped">
+      <svg className="sp8-wave" viewBox="0 0 160 120" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <path key={i} d={`M${20 + i * 8} 0 C${40 + i * 6} 45, ${90 - i * 4} 65, 160 ${80 + i * 7}`} />
+        ))}
+      </svg>
+
+      <header className="sp8-top">
+        <div className="sp8-user">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={avatar(s)} alt="" crossOrigin="anonymous" />
+          <span>@{s.user.login}</span>
+        </div>
+        <span className="sp8-yr">{s.year}</span>
+      </header>
+
+      <div className="sp8-eye"><span>MY YEAR IN CODE</span><i /></div>
+
+      <div className="sp8-hero">
+        <p className="sp8-lead">Shipped</p>
+        <div className="sp8-numrow">
+          <span className="sp8-num">{fmt(s.totals.commits)}</span>
+          <span className="sp8-code">&lt;/&gt;</span>
+        </div>
+        <p className="sp8-lead">commits this year.</p>
+        <p className="sp8-sub">That&apos;s the <b>top {topPct}</b> of developers.</p>
+      </div>
+
+      <div className="sp8-grid">
+        <div className="sp8-box sp8-hi">
+          <small>🔥 STREAK</small>
+          <b>{s.streaks.longest.length} days</b>
+        </div>
+        <div className="sp8-box">
+          <small>★ STARS</small>
+          <b>{compact(s.totalStars)}</b>
+        </div>
+        <div className="sp8-box">
+          <small>📅 BEST MONTH</small>
+          <b>{fullMonth}</b>
+        </div>
+        <div className="sp8-box">
+          <small>⚡ BEST DAY</small>
+          <b>{s.bestWeekday}</b>
+        </div>
+        <div className="sp8-box">
+          <small>&lt;/&gt; TOP LANGUAGE</small>
+          <b>{topLang}</b>
+        </div>
+        <div className="sp8-box sp8-hi">
+          <small>🏆 POWER LEVEL</small>
+          <b>{power}</b>
+        </div>
+      </div>
+
+      {otherLangs.length > 0 && (
+        <div className="sp8-also">
+          <p>ALSO WORKED WITH</p>
+          <div className="sp8-pills">
+            {otherLangs.map((l, i) => (
+              <span key={l.name}><i style={{ background: l.color || LANG_SWATCH[i % LANG_SWATCH.length] }} />{l.name}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="sp8-px" aria-hidden="true">
+        <i /><i /><i /><i /><i /><i />
+      </div>
+
+      <footer className="sp8-foot">
+        <span><GhIcon />gitwrapped.site</span>
+        <em>WRAPPED {s.year}</em>
+      </footer>
+    </div>
+  );
+}
+
+/** Bento: dark brutalist neon bento grid with colourful stat tiles. */
+function Bento({ s }) {
+  const maxM = Math.max(1, ...s.byMonth.map((m) => m.count));
+  const langs = s.topLanguages.slice(0, 5);
+  const colors = ['#c8ff2e', '#ff4fa3', '#b9a4ff', '#ff7a1a', '#3a5bff'];
+  const topPct = s.totals.commits >= 1500 ? 'Top 1%' : s.totals.commits >= 800 ? 'Top 5%' : s.totals.commits >= 300 ? 'Top 10%' : 'Top 25%';
+  const repos = s.topRepos?.length || s.totals.reposCreated || 0;
+  const activeDots = Math.min(7, Math.max(1, Math.round((s.streaks.current.length || 1) / 3) + 2));
+
+  return (
+    <div className="sc sc-bento">
+      <div className="bn-top">
+        <div className="bn-av">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={avatar(s)} alt="" crossOrigin="anonymous" />
+        </div>
+        <div>
+          <h2>My {s.year}</h2>
+          <span className="bn-pill">@{s.user.login} · {topPct}</span>
+        </div>
+      </div>
+
+      <div className="bn-grid">
+        <div className="bn-t" style={{ background: 'var(--acc, #c8ff2e)' }}>
+          <small>Commits</small>
+          <b>{fmt(s.totals.commits)}</b>
+          <div className="bn-bars">
+            {s.byMonth.map((m) => (
+              <i key={m.name} style={{ height: `${Math.max(14, (m.count / maxM) * 100)}%`, opacity: m.count === maxM ? 1 : 0.78 }} />
+            ))}
+          </div>
+        </div>
+        <div className="bn-t" style={{ background: '#ff4fa3' }}>
+          <small>Streak</small>
+          <b>{s.streaks.longest.length}</b>
+          <span className="bn-sub">days in a row</span>
+          <div className="bn-dots">
+            {Array.from({ length: 7 }, (_, i) => <i key={i} className={i >= activeDots ? 'o' : ''} />)}
+          </div>
+        </div>
+      </div>
+
+      <div className="bn-tri">
+        <div className="bn-t" style={{ background: '#b9a4ff' }}><small>Best month</small><b>{s.bestMonth}</b></div>
+        <div className="bn-t" style={{ background: '#ff7a1a' }}><small>Best day</small><b>{s.bestWeekday.slice(0, 3)}</b></div>
+        <div className="bn-t" style={{ background: '#3a5bff', color: '#fff' }}><small>Stars</small><b>{compact(s.totalStars)}</b></div>
+      </div>
+
+      <div className="bn-duo">
+        <div className="bn-t bn-dark"><small>Pull requests</small><b>{fmt(s.totals.pullRequests)}</b></div>
+        <div className="bn-t bn-dark"><small>Repos</small><b>{fmt(repos)}</b></div>
+      </div>
+
+      {langs.length > 0 && (
+        <div className="bn-lang">
+          <span className="bn-lab">Languages</span>
+          <div className="bn-stack">
+            {langs.map((l, i) => <div key={l.name} style={{ width: `${l.percent ?? l.pct ?? 0}%`, background: colors[i % colors.length] }} />)}
+          </div>
+          <div className="bn-leg">
+            {langs.map((l, i) => <span key={l.name}><i style={{ background: colors[i % colors.length] }} />{l.name} {l.percent ?? l.pct ?? 0}%</span>)}
+          </div>
+        </div>
+      )}
+
+      <div className="bn-power"><span className="bn-lab">Power level</span><b>{s.archetype.name}</b></div>
+      <div className="bn-heat"><Heat s={s} /></div>
+      <div className="bn-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+    </div>
+  );
+}
+
+/** Sunset: warm peach &amp; orange neo-brutalist poster with ranked language bars. */
+function Sunset({ s }) {
+  const langs = s.topLanguages.slice(0, 5);
+  const fills = ['#ff5a1f', '#ffb11f', '#ff7aa8', '#8f7bff', '#32c8a0'];
+  const topPct = s.totals.commits >= 1500 ? 'Top 1%' : s.totals.commits >= 800 ? 'Top 5%' : s.totals.commits >= 300 ? 'Top 10%' : 'Top 25%';
+  const repos = s.topRepos?.length || s.totals.reposCreated || 0;
+  const power = s.archetype.name.replace(/^The /, '');
+
+  return (
+    <div className="sc sc-sunset">
+      <div className="sn-hero">
+        <div className="sn-yr"><span>@{s.user.login}</span><span>{s.year}</span></div>
+        <div className="sn-big">{fmt(s.totals.commits)}</div>
+        <p className="sn-lede">commits shipped this year.<br />Not a bad year at all.</p>
+        <div className="sn-sticker"><div>{topPct}<small>OF DEVS</small></div></div>
+      </div>
+
+      <div className="sn-body">
+        <div className="sn-who">
+          <div className="sn-av">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={avatar(s)} alt="" crossOrigin="anonymous" />
+          </div>
+          <span>My {s.year}, in numbers</span>
+        </div>
+
+        <div className="sn-stats">
+          <div><b>{s.streaks.longest.length}</b><small>DAY STREAK</small></div>
+          <div><b>{compact(s.totalStars)}</b><small>STARS</small></div>
+          <div><b>{fmt(s.totals.pullRequests)}</b><small>PRS MERGED</small></div>
+        </div>
+
+        {langs.length > 0 && (
+          <div className="sn-rank">
+            <span className="sn-lab">Top languages</span>
+            {langs.map((l, i) => {
+              const pct = l.percent ?? l.pct ?? 0;
+              return (
+                <div className="sn-rk" key={l.name}>
+                  <span className="sn-idx">{i + 1}</span>
+                  <div className="sn-tr">
+                    <div className="sn-bar" style={{ width: `${Math.min(100, Math.max(16, pct * 1.8))}%`, background: fills[i % fills.length] }} />
+                    <span>{l.name}</span>
+                  </div>
+                  <span className="sn-m">{pct}%</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="sn-moments">
+          <div style={{ background: '#ffb11f' }}><small>BEST MONTH</small>{FULL_MONTH[s.bestMonth] || s.bestMonth}</div>
+          <div style={{ background: '#b9a4ff' }}><small>BEST DAY</small>{s.bestWeekday}s</div>
+        </div>
+
+        <div className="sn-badges">
+          <span>⚡ {power}</span>
+          <span>🔥 {s.streaks.longest.length}-day streak</span>
+          <span>📦 {repos} repos</span>
+        </div>
+
+        <div className="sn-heat"><Heat s={s} /></div>
+        <div className="sn-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+      </div>
+    </div>
+  );
+}
+
+/** Cyber: dark cyber-terminal with conic rings, language donut and XP bar. */
+function Cyber({ s }) {
+  const langs = s.topLanguages.slice(0, 5);
+  const nc = ['var(--acc, #3ff2c6)', '#8f7bff', '#ff4fa3', '#ffb11f', '#4da3ff'];
+  const topPct = s.totals.commits >= 1500 ? 'Top 1%' : s.totals.commits >= 800 ? 'Top 5%' : s.totals.commits >= 300 ? 'Top 10%' : 'Top 25%';
+  const ringPct = s.totals.commits >= 1500 ? 96 : s.totals.commits >= 800 ? 90 : s.totals.commits >= 300 ? 80 : 65;
+  let acc = 0;
+  const cone = langs.length
+    ? langs.map((l, i) => {
+      const pct = l.percent ?? l.pct ?? 0;
+      const seg = `${nc[i % nc.length]} ${acc}% ${acc + pct}%`;
+      acc += pct;
+      return seg;
+    }).join(',')
+    : 'var(--acc, #3ff2c6) 0 100%';
+
+  return (
+    <div className="sc sc-cyber">
+      <div className="cy-wbar">
+        <i style={{ background: '#ff5f57' }} />
+        <i style={{ background: '#febc2e' }} />
+        <i style={{ background: '#28c840' }} />
+        <span>~/wrapped — zsh</span>
+      </div>
+      <div className="cy-cb">
+        <div className="cy-cmd"><b>$</b> git wrapped --user @{s.user.login} --year {s.year}</div>
+        <h2>Wrapped {s.year}</h2>
+        <div className="cy-rings">
+          <div className="cy-ring" style={{ background: `conic-gradient(var(--acc, #3ff2c6) 0 ${ringPct}%, #1b2650 0)` }}>
+            <div><span>{topPct}<small>OF DEVS</small></span></div>
+          </div>
+          <div className="cy-kv">
+            <div><span>commits</span><b>{fmt(s.totals.commits)}</b></div>
+            <div><span>streak</span><b>{s.streaks.longest.length}d</b></div>
+            <div><span>stars</span><b>{compact(s.totalStars)}</b></div>
+          </div>
+        </div>
+
+        {langs.length > 0 && (
+          <div className="cy-donut">
+            <div className="cy-ring" style={{ background: `conic-gradient(${cone})` }}>
+              <div>{langs.length}<br />langs</div>
+            </div>
+            <div className="cy-leg">
+              {langs.map((l, i) => (
+                <span key={l.name}><i style={{ background: nc[i % nc.length] }} />{l.name} {l.percent ?? l.pct ?? 0}%</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="cy-xp">
+          <div className="cy-row2"><span>POWER LEVEL</span><span>{s.archetype.name} · LV {ringPct}</span></div>
+          <div className="cy-tr2"><div style={{ width: `${ringPct}%` }} /></div>
+        </div>
+
+        <div className="cy-chips">
+          <div><small>BEST MONTH</small>{FULL_MONTH[s.bestMonth] || s.bestMonth}</div>
+          <div><small>BEST DAY</small>{s.bestWeekday}</div>
+        </div>
+
+        <div className="cy-heat"><Heat s={s} /></div>
+        <div className="cy-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+      </div>
+    </div>
+  );
+}
+
+/** Aurora: mesh-gradient frosted glass card with monthly SVG sparkline. */
+function Aurora({ s }) {
+  const maxM = Math.max(1, ...s.byMonth.map((m) => m.count));
+  const langs = s.topLanguages.slice(0, 5);
+  const topPct = s.totals.commits >= 1500 ? 'Top 1%' : s.totals.commits >= 800 ? 'Top 5%' : s.totals.commits >= 300 ? 'Top 10%' : 'Top 25%';
+  const repos = s.topRepos?.length || s.totals.reposCreated || 0;
+  const pts = s.byMonth.map((m, i) => `${(i * (280 / 11)).toFixed(1)},${(60 - (m.count / maxM) * 52).toFixed(1)}`).join(' ');
+
+  return (
+    <div className="sc sc-aurora">
+      <div className="au-hd">
+        <div className="au-av">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={avatar(s)} alt="" crossOrigin="anonymous" />
+        </div>
+        <span>@{s.user.login}</span>
+        <span className="au-pill">{topPct}</span>
+      </div>
+
+      <div className="au-big">{fmt(s.totals.commits)}</div>
+      <div className="au-sub">commits in {s.year}</div>
+
+      <div className="au-g2">
+        <div className="au-gl"><small>STREAK</small><b>{s.streaks.longest.length} days</b></div>
+        <div className="au-gl"><small>STARS</small><b>{compact(s.totalStars)}</b></div>
+        <div className="au-gl"><small>PULL REQUESTS</small><b>{fmt(s.totals.pullRequests)}</b></div>
+        <div className="au-gl"><small>REPOS</small><b>{fmt(repos)}</b></div>
+      </div>
+
+      <div className="au-gl au-chart">
+        <small>YOUR YEAR, MONTH BY MONTH</small>
+        <svg viewBox="0 0 280 64" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="au-ag" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="var(--acc, #ffffff)" stopOpacity="0.55" />
+              <stop offset="1" stopColor="var(--acc, #ffffff)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={`M0,64 L${pts} L280,64 Z`} fill="url(#au-ag)" />
+          <polyline points={pts} fill="none" stroke="var(--acc, #ffffff)" strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+        <p>Busiest in {FULL_MONTH[s.bestMonth] || s.bestMonth}, most active on {s.bestWeekday}s</p>
+      </div>
+
+      {langs.length > 0 && (
+        <div className="au-pills">
+          {langs.map((l) => <span key={l.name}>{l.name} {l.percent ?? l.pct ?? 0}%</span>)}
+        </div>
+      )}
+
+      <div className="au-heat"><Heat s={s} /></div>
+      <div className="au-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+    </div>
+  );
+}
+
+/** Arcade: retro 8-bit pixel arcade card with HP/MP/XP bars and inventory. */
+function Arcade({ s }) {
+  const langs = s.topLanguages.slice(0, 5);
+  const nc = ['var(--acc, #3ff2c6)', '#8f7bff', '#ff4fa3', '#ffb11f', '#4da3ff'];
+  const topPct = s.totals.commits >= 1500 ? 'TOP 1%' : s.totals.commits >= 800 ? 'TOP 5%' : s.totals.commits >= 300 ? 'TOP 10%' : 'TOP 25%';
+  const repos = s.topRepos?.length || s.totals.reposCreated || 0;
+  const hpOn = Math.min(20, Math.max(2, Math.round(s.streaks.longest.length / 5)));
+  const mpOn = Math.min(20, Math.max(2, Math.round((s.totalStars / 1000) + 4)));
+  const xpPct = Math.min(99, Math.max(25, Math.round((s.activeDays / Math.max(1, s.daysInRange)) * 100)));
+  const xpOn = Math.round((xpPct / 100) * 20);
+  const seg = (on, color) => Array.from({ length: 20 }, (_, i) => (
+    <i key={i} className={i < on ? 'on' : ''} style={{ '--c': color }} />
+  ));
+
+  return (
+    <div className="sc sc-arcade">
+      <div className="ar-r">
+        <span>PLAYER 1<br />@{s.user.login.toUpperCase()}</span>
+        <span style={{ textAlign: 'right' }}>HI-SCORE<br />{topPct}</span>
+      </div>
+
+      <h3>WRAPPED {s.year}</h3>
+      <div className="ar-lb"><span>COMMITS</span></div>
+      <div className="ar-sc">{fmt(s.totals.commits)}</div>
+
+      <div className="ar-lb"><span>HP · STREAK</span><span>{s.streaks.longest.length}D</span></div>
+      <div className="ar-bar">{seg(hpOn, '#ff3b7f')}</div>
+
+      <div className="ar-lb"><span>MP · STARS</span><span>{compact(s.totalStars)}</span></div>
+      <div className="ar-bar">{seg(mpOn, '#4da3ff')}</div>
+
+      <div className="ar-lb"><span>XP · LEVEL</span><span>{xpPct}%</span></div>
+      <div className="ar-bar">{seg(xpOn, 'var(--acc, #3dff7a)')}</div>
+
+      {langs.length > 0 && (
+        <>
+          <div className="ar-lb"><span>INVENTORY</span></div>
+          <div className="ar-inv">
+            {langs.map((l, i) => (
+              <div key={l.name} style={{ background: nc[i % nc.length] }}>{l.name.slice(0, 2).toUpperCase()}</div>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="ar-ach">
+        <span>★</span> BEST MONTH: {(FULL_MONTH[s.bestMonth] || s.bestMonth).toUpperCase()}<br />
+        <span>★</span> BEST DAY: {s.bestWeekday.toUpperCase()}<br />
+        <span>★</span> {fmt(s.totals.pullRequests)} PRS MERGED<br />
+        <span>★</span> {fmt(repos)} REPOS CLEARED
+      </div>
+
+      <div className="ar-lvl">POWER LEVEL<br />{s.archetype.name.toUpperCase()}</div>
+      <div className="ar-heat"><Heat s={s} /></div>
+      <div className="ar-foot"><span>■ GITWRAPPED.SITE</span><span>{s.year}</span></div>
+    </div>
+  );
+}
+
+export const CARDS = { Collage, Zine, Orbit, Album, Receipt, Terminal, Poster, Shipped, Bento, Sunset, Cyber, Aurora, Arcade };
 
