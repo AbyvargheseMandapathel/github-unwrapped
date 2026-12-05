@@ -1492,6 +1492,16 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 
 /* /wall page rows and Poster card (PR #3) */
 .lw:not(.lw-page) { position: relative; overflow: hidden; isolation: isolate; }
+/* First screen: announcement + hero + sponsors fit in one viewport on desktop */
+@media (min-width: 1001px) and (min-height: 700px) {
+  .fold { min-height: 100svh; display: flex; flex-direction: column; }
+  .fold > .dx { min-height: 0; flex: 1; }
+  .fold .dx-hero { padding-bottom: 24px; }
+  .fold .sp { padding: 18px 0 22px; }
+  .fold .sp-intro { font-size: 14px; line-height: 1.5; }
+  .fold .sp-grid { margin-top: 14px; }
+  .fold .sp-cell { height: 56px; }
+}
 .fp-more { margin-top: 36px; text-align: center; }
 .fp-more a { display: inline-flex; padding: 12px 22px; border: 1px solid var(--ln2); border-radius: 999px; color: var(--tx); font-weight: 700; text-decoration: none; }
 .fp-more a:hover { border-color: var(--tx3); }

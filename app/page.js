@@ -34,9 +34,12 @@ export async function generateMetadata({ searchParams }) {
 export default function Page() {
   return (
     <>
-      <AnnouncementBar />
-      <Hero />
-      <Sponsors />
+      {/* Announcement, hero and sponsors share the first screen */}
+      <div className="fold">
+        <AnnouncementBar />
+        <Hero />
+        <Sponsors />
+      </div>
       <main>
         <Wall />
         <Featured />
