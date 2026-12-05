@@ -965,7 +965,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   background: rgba(5,5,5,.82); backdrop-filter: blur(12px); animation: pop .25s both; }
 .wc-box { position: relative; width: min(420px, 100%); height: min(860px, calc(100dvh - 40px)); display: flex; flex-direction: column; gap: 14px; }
 .wc-fit { position: relative; flex: 1; min-height: 0; }
-.wc-fit > div { position: absolute; left: 50%; top: 50%; transform-origin: center; }
+.wc-fit > div:not(.wc-skel) { position: absolute; left: 50%; top: 50%; transform-origin: center; } /* the loading placeholder centres itself */
 .wc-card { width: 340px; container-type: inline-size; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); animation: rise .4s both; }
 .wc-skel { position: absolute; inset: 0; margin: auto; width: 70%; height: 100%; aspect-ratio: auto; }
 .wc-err { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); border-radius: 20px; padding: 40px 24px; text-align: center; color: #F5F5F2; background: #121212; }

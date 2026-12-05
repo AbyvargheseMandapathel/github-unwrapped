@@ -1,5 +1,6 @@
 'use client';
 import { fmt } from '@/utils/format';
+import { hashtag } from '@/lib/site';
 
 export const ACCENTS = [
   { name: 'Green', c: '#39D353' },
@@ -605,7 +606,7 @@ function Bento({ s }) {
 
       <div className="bn-power"><span className="bn-lab">Power level</span><b>{s.archetype.name}</b></div>
       <div className="bn-heat"><Heat s={s} /></div>
-      <div className="bn-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+      <div className="bn-foot"><span>■ gitwrapped.site</span><span>{hashtag(s.year)}</span></div>
     </div>
   );
 }
@@ -673,7 +674,7 @@ function Sunset({ s }) {
         </div>
 
         <div className="sn-heat"><Heat s={s} /></div>
-        <div className="sn-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+        <div className="sn-foot"><span>■ gitwrapped.site</span><span>{hashtag(s.year)}</span></div>
       </div>
     </div>
   );
@@ -741,7 +742,7 @@ function Cyber({ s }) {
         </div>
 
         <div className="cy-heat"><Heat s={s} /></div>
-        <div className="cy-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+        <div className="cy-foot"><span>■ gitwrapped.site</span><span>{hashtag(s.year)}</span></div>
       </div>
     </div>
   );
@@ -798,7 +799,7 @@ function Aurora({ s }) {
       )}
 
       <div className="au-heat"><Heat s={s} /></div>
-      <div className="au-foot"><span>■ gitwrapped.site</span><span>WRAPPED {s.year}</span></div>
+      <div className="au-foot"><span>■ gitwrapped.site</span><span>{hashtag(s.year)}</span></div>
     </div>
   );
 }

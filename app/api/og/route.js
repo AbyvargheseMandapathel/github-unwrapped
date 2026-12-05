@@ -1,3 +1,4 @@
+import { hashtag } from '@/lib/site';
 import { ImageResponse } from 'next/og';
 import { cachedStats, parseQuery } from '@/lib/server';
 import { rateLimit } from '@/lib/guard';
@@ -61,6 +62,7 @@ export async function GET(req) {
         <div style={A(48, 422, { height: 34, padding: '0 20px', borderRadius: 17, border: '2px solid #F5F5F2', alignItems: 'center', fontSize: 17, fontWeight: 700 })}>{s.archetype.name}</div>
         {cells}
         <div style={A(50, 570, { fontSize: 13, fontWeight: 700, letterSpacing: 1.5, color: '#6E6E6A', textTransform: 'uppercase' })}>{`${s.activeDays} active days · ${s.bestMonth} peak`}</div>
+        <div style={A(50, 596, { fontSize: 15, fontWeight: 700, color: GREEN })}>{`gitwrapped.site · ${hashtag(s.year)}`}</div>
 
         {tile(460, 48, 400, 220, GREEN, 'Contributions', fmt(s.totals.contributions), 76)}
         {bars}

@@ -6,6 +6,7 @@ import { toPng } from 'html-to-image';
 import { fmt } from '@/utils/format';
 import { ACCENTS, CARDS, HEATS, STYLES, avatar } from '@/components/story/cards';
 import { getStats } from '@/utils/api';
+import { hashtag } from '@/lib/site';
 
 /* ---------- Compare (vs last year / vs a friend) ---------- */
 
@@ -55,7 +56,7 @@ const enc = encodeURIComponent;
 function ShareSheet({ s, url, onClose, onMore, onStory, flash }) {
   const [origin, setOrigin] = useState('');
   useEffect(() => setOrigin(location.origin), []);
-  const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}.${s.rank ? ` #${s.rank} on the leaderboard.` : ''} Get yours:`;
+  const text = `My ${s.year} on GitHub: ${s.totals.contributions.toLocaleString('en-US')} contributions, a ${s.streaks.longest.length}-day streak. I'm ${s.archetype.name}.${s.rank ? ` #${s.rank} on the leaderboard.` : ''} ${hashtag(s.year)} Get yours:`;
   const links = [
     ['X', `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`],
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`],
@@ -265,6 +266,9 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
     g.fillStyle = accent;
     g.font = '800 52px system-ui, -apple-system, Segoe UI, sans-serif';
     g.fillText('gitwrapped.site', W / 2, y + h + 150);
+    g.fillStyle = 'rgba(255,255,255,.7)';
+    g.font = '700 36px system-ui, -apple-system, Segoe UI, sans-serif';
+    g.fillText(hashtag(s.year), W / 2, y + h + 205);
     const b = await new Promise((r) => c.toBlob(r, 'image/png'));
     if (!b) throw new Error('story render failed');
     return b;
@@ -296,7 +300,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
     try {
       const blob = toBlob(await render());
       const file = new File([blob], fileName, { type: 'image/png' });
-      const text = `My ${s.year} in code. Get yours at gitwrapped.site`;
+      const text = `My ${s.year} in code. ${hashtag(s.year)} Get yours at gitwrapped.site`;
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text, url: shareUrl() });
       else await navigator.share({ text, url: shareUrl() });
       window.minilytics?.('goal', 'share_image', { from: 'studio' });

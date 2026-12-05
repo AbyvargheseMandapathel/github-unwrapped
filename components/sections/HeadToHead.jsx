@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fmt } from '@/utils/format';
 import { getStats } from '@/utils/api';
+import { hashtag } from '@/lib/site';
 import Heatwave from '@/components/effects/Heatwave';
 
 const YEAR = new Date().getFullYear();
@@ -166,7 +167,7 @@ export default function HeadToHead() {
   }
 
   const shareUrl = () => `${location.origin}/?vs=${res.a.user.login},${res.b.user.login}#compare`;
-  const shareText = () => `${duel?.verdict || `@${res.a.user.login} vs @${res.b.user.login}`} on GitHub in ${YEAR}. Who wins your matchup?`;
+  const shareText = () => `${duel?.verdict || `@${res.a.user.login} vs @${res.b.user.login}`} on GitHub in ${YEAR}. Who wins your matchup? ${hashtag(YEAR)}`;
   const cardUrl = () => `/api/vs?a=${res.a.user.login}&b=${res.b.user.login}&year=${YEAR}`;
 
   async function copy() {

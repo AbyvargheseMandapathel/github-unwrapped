@@ -1,3 +1,4 @@
+import { hashtag } from '@/lib/site';
 import { ImageResponse } from 'next/og';
 import { cachedStatsMany, parseYear, validLogin } from '@/lib/server';
 import { rateLimit } from '@/lib/guard';
@@ -82,7 +83,7 @@ export async function GET(req) {
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
           <div style={{ display: 'flex', padding: '12px 24px', borderRadius: 999, background: GREEN, color: '#000', fontSize: 26, fontWeight: 900 }}>{verdict}</div>
-          <div style={{ display: 'flex', fontSize: 20, color: '#8A8A86' }}>gitwrapped.site · who wins yours?</div>
+          <div style={{ display: 'flex', fontSize: 20, color: '#8A8A86' }}>{`gitwrapped.site · who wins yours? · ${hashtag(year)}`}</div>
         </div>
       </div>
     ),
