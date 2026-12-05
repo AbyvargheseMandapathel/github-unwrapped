@@ -1963,3 +1963,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .lw-page .lw-rows .lw-rail { padding: 1.4vh 0 1.8vh; }
 .lw-page .lw-tile { width: clamp(92px, 15vh, 150px); }
 .lw-page .lw-act, .lw-page .lw-rows + .dx-wrap { margin-top: 1vh; }
+
+/* Less empty space under "See all examples" and under the head-to-head form */
+.fp:has(.fp-more) { padding-bottom: 56px; }
+.h2h { padding: 72px 0 40px; }
+.h2h-err:empty { min-height: 0; margin-top: 0; }
