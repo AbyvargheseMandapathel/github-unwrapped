@@ -6,6 +6,7 @@ import OnlineNow from '@/components/OnlineNow';
 import HeadToHead from '@/components/HeadToHead';
 import Footer from '@/components/Footer';
 import Sponsors, { AnnouncementBar } from '@/components/Sponsors';
+import { SITE } from '@/lib/site';
 
 // A shared story link (/?u=octocat&y=2026) gets that person's stats as its preview image.
 export async function generateMetadata({ searchParams }) {
@@ -26,16 +27,38 @@ export async function generateMetadata({ searchParams }) {
   const y = /^\d{4}$/.test(q?.y || '') ? q.y : String(new Date().getFullYear());
   const image = `/api/og?username=${u}&year=${y}`;
   return {
-    title: `@${u}'s ${y} on GitHub · Git Wrapped`,
+    title: { absolute: `@${u}'s ${y} on GitHub · Git Wrapped` },
     description: `See @${u}'s ${y} in code: contributions, streaks, languages and their developer archetype.`,
     openGraph: { images: [{ url: image, width: 1200, height: 630 }] },
     twitter: { card: 'summary_large_image', images: [image] },
   };
 }
 
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'Git Wrapped',
+      url: SITE,
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'Git Wrapped',
+      url: SITE,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      description: 'Turn your GitHub activity into a shareable year-in-review: commits, streaks, languages, projects and your developer archetype.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      isAccessibleForFree: true,
+    },
+  ],
+};
+
 export default function Page() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, '\\u003c') }} />
       {/* Announcement, hero and sponsors share the first screen */}
       <div className="fold">
         {/* Animated background behind the hero and the sponsors */}

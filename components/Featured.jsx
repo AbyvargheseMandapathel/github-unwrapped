@@ -87,7 +87,7 @@ export default function Featured({ all = false }) {
                 <div className="fp-cap">
                   <span className="fp-who">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`https://github.com/${c.login}.png?size=56`} alt="" />
+                    <img src={`https://github.com/${c.login}.png?size=56`} alt="" width={38} height={38} loading="lazy" decoding="async" />
                     <span><b>@{c.login}</b><small>{c.style} · {accent.name}</small></span>
                   </span>
                   <span className="fp-watch">Watch story</span>

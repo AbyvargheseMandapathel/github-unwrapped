@@ -9,14 +9,17 @@ const hero = Archivo({ subsets: ['latin'], axes: ['wdth'], style: ['normal', 'it
 const hand = Caveat({ subsets: ['latin'], weight: ['700'], variable: '--font-hand' });
 
 import { SITE } from '@/lib/site';
-const DESCRIPTION = 'Replay your GitHub year as a story: commits, streaks, languages, and a card to share.';
+const YEAR = new Date().getFullYear();
+const DESCRIPTION = `Your GitHub Wrapped ${YEAR}: replay your year in code as a story (commits, streaks, top languages, best day) and get a free card to share on Instagram, X and LinkedIn.`;
 
 export const metadata = {
   metadataBase: new URL(SITE),
-  title: { default: 'Git Wrapped: your year in code', template: '%s · Git Wrapped' },
+  title: { default: `GitHub Wrapped ${YEAR}: your year in code · Git Wrapped`, template: '%s · Git Wrapped' },
   description: DESCRIPTION,
   applicationName: 'Git Wrapped',
-  keywords: ['GitHub wrapped', 'GitHub year in review', 'developer stats', 'contribution graph', 'GitHub unwrapped'],
+  keywords: ['GitHub wrapped', `GitHub wrapped ${YEAR}`, 'git wrapped', 'GitHub year in review', 'GitHub stats', 'developer year in review', 'contribution graph', 'GitHub unwrapped', 'GitHub recap', 'coding stats card'],
+  category: 'technology',
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   openGraph: { type: 'website', siteName: 'Git Wrapped', title: 'Git Wrapped: your year in code', description: DESCRIPTION, url: '/' },
   twitter: { card: 'summary_large_image', title: 'Git Wrapped: your year in code', description: DESCRIPTION, creator: '@abyvarghese2000' },
   alternates: { canonical: '/' },
