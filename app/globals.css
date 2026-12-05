@@ -3822,6 +3822,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
   display: flex; /* not the two-column grid used on /leaderboard */
   flex-direction: column;
   align-items: center;
+  gap: 0; /* the /leaderboard grid sets 56px */
   text-align: center;
   max-width: 640px;
   margin: 0 auto 42px;

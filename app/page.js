@@ -4,7 +4,7 @@ import Featured from '@/components/sections/Featured';
 import LightTunnel from '@/components/effects/LightTunnel';
 import OnlineNow from '@/components/ui/OnlineNow';
 import HeadToHead from '@/components/sections/HeadToHead';
-import Leaderboard from '@/components/sections/Leaderboard';
+// import Leaderboard from '@/components/sections/Leaderboard';
 import Footer from '@/components/layout/Footer';
 import Sponsors, { AnnouncementBar } from '@/components/sections/Sponsors';
 import { SITE } from '@/lib/site';
@@ -82,7 +82,7 @@ export default function Page() {
         <Wall />
         <Featured />
         <HeadToHead />
-        <Leaderboard />
+        {/* <Leaderboard /> */}
       </main>
       {/* Live visitor count, pinned to the bottom-right corner */}
       <OnlineNow className="online-float" />
