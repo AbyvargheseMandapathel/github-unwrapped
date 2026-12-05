@@ -20,7 +20,7 @@ export default async function LeaderboardPage() {
   return (
     <>
       <div className="dx" id="top">
-        <header className="dx-wrap dx-nav">
+        <header className="dx-wrap dx-nav" style={{ position: 'relative', zIndex: 2 }}>
           <a className="dx-brand" href="/">
             <span className="dx-logo" aria-hidden="true">
               <svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden="true">
@@ -40,7 +40,7 @@ export default async function LeaderboardPage() {
           </div>
         </header>
         <main>
-          <Leaderboard initial={board} />
+          <Leaderboard initial={board} full />
         </main>
       </div>
       <Footer />
