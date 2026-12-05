@@ -4,6 +4,7 @@ import { fmt } from './util';
 import { getStats, useWall } from './data';
 import { CARDS } from './cards';
 import Fit from './Fit';
+import PrismaticBurst from './PrismaticBurst';
 
 const YEAR = new Date().getFullYear();
 
@@ -121,6 +122,21 @@ export default function Wall({ grid = false }) {
 
   return (
     <section className={`lw ${grid ? 'lw-page' : ''}`} id="wall">
+      {!grid && (
+        <PrismaticBurst
+          colors={['#A855F7', '#7C3AED', '#6366F1']}
+          animationType="rotate3d"
+          intensity={2}
+          speed={0.5}
+          zoom={1}
+          rayWidth={1}
+          twist={0}
+          mouseInteraction={false}
+          clickBurst={false}
+          intro
+          style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}
+        />
+      )}
       <div className="dx-wrap lw-top">
         <div>
           <p className="lw-eyebrow"><i />Live wall</p>

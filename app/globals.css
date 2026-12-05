@@ -1491,6 +1491,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .sp-word { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* /wall page rows and Poster card (PR #3) */
+.lw:not(.lw-page) { position: relative; overflow: hidden; isolation: isolate; }
+.lw:not(.lw-page) > .dx-wrap, .lw:not(.lw-page) > .lw-rail { position: relative; z-index: 1; }
 .lw.lw-page {
   padding-top: 40px;
   border-block: 0;
