@@ -170,15 +170,31 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
 
   async function render() {
     const node = cardRefs.current[style];
-    return toPng(node, { pixelRatio: 3, cacheBust: true });
+    // Phones cap canvas size and often choke on font embedding or a cold first pass,
+    // so step down through safer settings until one works.
+    const tries = [
+      { pixelRatio: 3 },
+      { pixelRatio: 2 },
+      { pixelRatio: 2, skipFonts: true },
+      { pixelRatio: 1.5, skipFonts: true, cacheBust: false },
+    ];
+    let last;
+    for (const opts of tries) {
+      try {
+        const url = await toPng(node, { cacheBust: true, ...opts });
+        if (url && url.length > 2000) return url; // a blank/empty canvas yields a tiny data URL
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('render failed');
   }
 
   async function save() {
     setBusy(true);
     try {
-      const url = await render();
-      const a = document.createElement('a');
-      a.href = url; a.download = fileName; a.click();
+      const blob = await (await fetch(await render())).blob();
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: fileName });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       flash('Image saved');
       window.minilytics?.('goal', 'download_card', { from: 'studio', style: STYLES[style] });
     } catch { flash('Could not create the image. Try again.'); }
