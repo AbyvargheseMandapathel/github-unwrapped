@@ -8,7 +8,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:", // GitHub avatars, sponsor logos
   "font-src 'self' data:",
-  "connect-src 'self' https://analytics.rankbid.online https://minilytics.trendingdevtools.online", // Umami sends page views here
+  "connect-src 'self' data: blob: https://avatars.githubusercontent.com https://analytics.rankbid.online https://minilytics.trendingdevtools.online", // Umami sends page views here
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

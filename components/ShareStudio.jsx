@@ -188,10 +188,18 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
     throw last || new Error('render failed');
   }
 
+  // Data URL -> Blob without fetch() (the site's CSP blocks fetching data: URLs).
+  function toBlob(dataUrl) {
+    const [head, b64] = dataUrl.split(',');
+    const bin = atob(b64); const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: head.match(/:(.*?);/)?.[1] || 'image/png' });
+  }
+
   async function save() {
     setBusy(true);
     try {
-      const blob = await (await fetch(await render())).blob();
+      const blob = toBlob(await render());
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: fileName });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -209,7 +217,7 @@ export default function ShareStudio({ s, onBack, onReplay, onClose }) {
   async function nativeShare() {
     setBusy(true);
     try {
-      const blob = await (await fetch(await render())).blob();
+      const blob = toBlob(await render());
       const file = new File([blob], fileName, { type: 'image/png' });
       const text = `My ${s.year} in code`;
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text, url: shareUrl() });
