@@ -2023,10 +2023,21 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 .lb-how ul { margin: 12px 0 10px 20px; }
 .lb-how p { margin-top: 8px; }
 @media (max-width: 860px) {
-  .lb-head { grid-template-columns: 1fr; gap: 20px; }
+  .lb-head { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .lb-h { font-size: clamp(30px, 9.6vw, 56px); }
+  .lb-intro p { font-size: 15px; }
+  .lb-find { padding-left: 14px; }
+  .lb-find input { font-size: 15px; }
+  .lb-find button { padding: 12px 16px; font-size: 14px; }
+  .lb-me { padding: 20px; }
+  .lb-row { gap: 10px; padding: 10px 14px 10px 8px; }
+  .lb-who { gap: 10px; }
+  .lb-who img { width: 36px; height: 36px; }
+  .lb-score b { font-size: 22px; }
   .lb-row { grid-template-columns: 44px 1fr auto; padding-right: 16px; }
   .lb-me-top b { font-size: 44px; }
 }
 .sy-score { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 22px; font-size: 14px; }
 .sy-score li { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1.5px dashed currentColor; }
 .sy-score b small { opacity: .6; font-weight: 500; }
+.dx-logo { flex: none; }
