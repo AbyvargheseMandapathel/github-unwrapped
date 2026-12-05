@@ -268,6 +268,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 @media (max-width: 1000px) {
   .dx-links { display: none; }
   .dx-navr { margin-left: auto; }
+  .dx-navr .dx-lbbtn { display: inline-flex; }
   .dx-hero { grid-template-columns: 1fr; gap: 64px; padding-top: 24px; }
   .yg { justify-self: stretch; max-width: none; padding: 18px; }
   .yg-cells { gap: 3px; }
@@ -456,6 +457,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .dx-faces { display: flex; }
 .dx-faces img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--s0); margin-left: -9px; background: var(--ln); }
 .dx-faces img:first-child { margin-left: 0; }
+.dx-lbbtn { display: none; }
 .dx-proof-link { color: var(--lime-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .dx-proof:hover .dx-proof-link { text-decoration-thickness: 2px; }
 

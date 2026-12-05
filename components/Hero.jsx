@@ -89,6 +89,7 @@ export default function Hero() {
           <a href="#wall">Wall</a><a href="/leaderboard">Leaderboard</a><a href="#examples">Examples</a>
         </nav>
         <div className="dx-navr">
+          <a className="dx-ghbtn dx-lbbtn" href="/leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /></svg></a>
           <ThemeToggle />
           <a className="dx-ghbtn" href={REPO} target="_blank" rel="noopener noreferrer"><GitHubIcon />Star on GitHub</a>
         </div>
