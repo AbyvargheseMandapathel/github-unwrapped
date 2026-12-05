@@ -10,12 +10,12 @@ const PROFILES = [
   { login: 'gaearon', style: 'Collage', accent: 3 },
   { login: 'yyx990803', style: 'Receipt', accent: 1 },
   { login: 'antfu', style: 'Zine', accent: 4 },
-  { login: 'karpathy', style: 'Orbit', accent: 2 },
+  { login: 'karpathy', style: 'Orbit', accent: 2, home: false }, // only on /examples
   { login: 'rauchg', style: 'Poster', accent: 0 },
 ];
 const YEAR = new Date().getFullYear();
 
-export default function Featured() {
+export default function Featured({ all = false }) {
   const [cards, setCards] = useState(() => PROFILES.map((p) => ({ ...p, s: null, failed: false })));
   const KEY = `wrapped:featured:${YEAR}`;
 
@@ -37,8 +37,11 @@ export default function Featured() {
       .catch(() => setCards((cs) => cs.map((c) => (c.s ? c : { ...c, failed: true }))));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const open = (login) => window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login, year: YEAR, featured: true } }));
-  const visible = cards.filter((c) => !c.failed);
+  // On the home page the hero opens the story; elsewhere go to the home page with the shared-link URL.
+  const open = (login) => (all
+    ? (window.location.href = `/?u=${encodeURIComponent(login)}&y=${YEAR}`)
+    : window.dispatchEvent(new CustomEvent('wrapped:open', { detail: { login, year: YEAR, featured: true } })));
+  const visible = cards.filter((c) => !c.failed && (all || c.home !== false));
 
   return (
     <section className="fp" id="examples">
@@ -46,7 +49,7 @@ export default function Featured() {
         <div className="fp-head">
           <div>
             <p className="fp-eyebrow"><i />Examples</p>
-            <h2 className="fp-h">Featured profiles</h2>
+            <h2 className="fp-h">{all ? 'All examples' : 'Featured profiles'}</h2>
           </div>
           <p className="fp-desc">Their {YEAR} cards in {STYLES.length} styles and {ACCENTS.length} colours, made from public GitHub data. Tap one to watch the full story.</p>
         </div>
@@ -73,6 +76,7 @@ export default function Featured() {
             );
           })}
         </div>
+        {!all && <p className="fp-more"><a href="/examples">See all examples →</a></p>}
       </div>
     </section>
   );

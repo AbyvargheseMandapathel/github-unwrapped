@@ -1492,6 +1492,9 @@ html { scrollbar-width: thin; scrollbar-color: var(--ln2) var(--s0); }
 
 /* /wall page rows and Poster card (PR #3) */
 .lw:not(.lw-page) { position: relative; overflow: hidden; isolation: isolate; }
+.fp-more { margin-top: 36px; text-align: center; }
+.fp-more a { display: inline-flex; padding: 12px 22px; border: 1px solid var(--ln2); border-radius: 999px; color: var(--tx); font-weight: 700; text-decoration: none; }
+.fp-more a:hover { border-color: var(--tx3); }
 .lw-num { color: var(--lime); font-variant-numeric: tabular-nums; }
 .lw-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
